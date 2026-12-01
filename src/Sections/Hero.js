@@ -168,17 +168,6 @@ function Hero({
                     </div>
                 ))}
             </div>
-
-            {/* Scroll indicator */}
-            <div
-                ref={scrollIndicatorRef}
-                className="absolute bottom-8 right-8 z-20 flex items-center gap-3 text-white md:right-16"
-            >
-                <span className="text-[10px] uppercase tracking-[0.3em]">
-                    Scroll to explore
-                </span>
-                <div className="h-10 w-[1px] bg-white/50" />
-            </div>
         </section>
     );
 }

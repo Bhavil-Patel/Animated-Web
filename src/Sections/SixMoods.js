@@ -2,11 +2,11 @@ import React, { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-import banaraseeSilkPlainSaree from "../Assets/Images/Banarasee Handloom Semi Silk Plain Saree.webp";
-import embellishedSilkBlendSaree from "../Assets/Images/Embellished Embroidered Silk Blend Saree.webp";
-import magentaPinkFloralWovenDesign from "../Assets/Images/Magenta Pink Floral Woven Design.webp";
-import magentaPinkKanchipuramSilkSaree from "../Assets/Images/Magenta Pink Kanchipuram Silk Saree.avif";
-import royalPinkKanjivaramSilkSaree from "../Assets/Images/Royal Pink Woven Kanjivaram Silk Saree.jpg";
+import redSilkEmbroideredSaree from "../Assets/Images/Red Silk Embroidered Saree with Full Sleeve Silk Blouse.png";
+import redBridalSareewithSilverEmbroidery from "../Assets/Images/Red Bridal Saree with Silver Embroidery Designer Blouse.png";
+import elegantHandcraftedSaree from "../Assets/Images/Elegant Handcrafted Saree.png";
+import greenViscosCottonPalluSaree from "../Assets/Images/Green Viscos Cotton Pallu Saree.png";
+import pureSilkClassyNightBlueColourSaree from "../Assets/Images/pure silk Classy Night Blue Colour Saree.png";
 import traditionDrapedElegance from "../Assets/Images/tradition, draped in elegance.webp";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -22,45 +22,45 @@ const TICKER_ITEMS = [
 
 const MOODS = [
     {
-        title: "Banarasee Handloom Semi Silk Plain Saree",
-        subtitle: "Bridal Crimson",
-        image: banaraseeSilkPlainSaree,
-        bgClass: "bg-gradient-to-b from-[#f3e7d9] to-[#d9c3aa]",
-        objectPosition: "object-top",
-    },
-    {
-        title: "Embellished Embroidered Silk Blend Saree",
+        title: "Red Bridal Saree with Silver Embroidery Designer Blouse",
         subtitle: "Temple Gold",
-        image: embellishedSilkBlendSaree,
+        image: redBridalSareewithSilverEmbroidery,
         bgClass: "bg-gradient-to-b from-[#e8efe5] to-[#c7d6c3]",
         objectPosition: "object-top",
     },
     {
-        title: "Magenta Pink Floral Woven Design",
+        title: "Pink Multi Colored Sequin Saree",
         subtitle: "Royal Zari",
-        image: magentaPinkFloralWovenDesign,
+        image: elegantHandcraftedSaree,
         bgClass: "bg-gradient-to-b from-[#f0e4e8] to-[#d4bcc4]",
         objectPosition: "object-top",
     },
     {
-        title: "Magenta Pink Kanchipuram Silk Saree",
-        subtitle: "Sacred Weave",
-        image: magentaPinkKanchipuramSilkSaree,
-        bgClass: "bg-gradient-to-b from-[#f5ebd6] to-[#dec89c]",
+        title: "Red Silk Embroidered Saree with Full Sleeve Silk Blouse",
+        subtitle: "Bridal Crimson",
+        image: redSilkEmbroideredSaree,
+        bgClass: "bg-gradient-to-b from-[#f3e7d9] to-[#d9c3aa]",
         objectPosition: "object-top",
     },
     {
-        title: "Royal Pink Woven Kanjivaram Silk Saree",
-        subtitle: "Curated Vault",
-        image: royalPinkKanjivaramSilkSaree,
-        bgClass: "bg-gradient-to-b from-[#ebe6e0] to-[#cfc6ba]",
-        objectPosition: "object-center",
+        title: "Green Viscos Cotton Pallu Saree",
+        subtitle: "Sacred Weave",
+        image: greenViscosCottonPalluSaree,
+        bgClass: "bg-gradient-to-b from-[#f5ebd6] to-[#dec89c]",
+        objectPosition: "object-top",
     },
     {
         title: "tradition, draped in elegance",
         subtitle: "Handloom Heritage",
         image: traditionDrapedElegance,
         bgClass: "bg-gradient-to-b from-[#f2e2df] to-[#d4b2ac]",
+        objectPosition: "object-center",
+    },
+    {
+        title: "pure silk Classy Night Blue Colour Saree",
+        subtitle: "Curated Vault",
+        image: pureSilkClassyNightBlueColourSaree,
+        bgClass: "bg-gradient-to-b from-[#ebe6e0] to-[#cfc6ba]",
         objectPosition: "object-center",
     },
 ];
@@ -172,7 +172,14 @@ function SixMoods() {
                     </p>
                 </div>
 
-                {/* Six Arched Mood Cards */}
+                <svg width="0" height="0" className="absolute" aria-hidden="true">
+                    <defs>
+                        <clipPath id="mughal-arch-clip" clipPathUnits="objectBoundingBox">
+                            <path d="M 0.50 0.00 C 0.504 0.025, 0.51 0.055, 0.514 0.085 C 0.56 0.14, 0.88 0.21, 0.93 0.41 L 0.985 0.41 L 0.985 1.00 L 0.015 1.00 L 0.015 0.41 L 0.07 0.41 C 0.12 0.21, 0.44 0.14, 0.486 0.085 C 0.49 0.055, 0.496 0.025, 0.50 0.00 Z" />
+                        </clipPath>
+                    </defs>
+                </svg>
+
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-6 lg:grid-cols-6">
                     {MOODS.map((mood, idx) => (
                         <div
@@ -182,16 +189,32 @@ function SixMoods() {
                             }}
                             className="group cursor-pointer hover:!-translate-y-1 duration-300 ease-out"
                         >
-                            {/* Arch Frame */}
-                            <div
-                                className={`relative aspect-[3/4.6] w-full overflow-hidden rounded-t-[999px] border border-[#d9cbb8] shadow-sm transition-shadow duration-300 group-hover:shadow-xl ${mood.bgClass}`}
-                            >
-                                <img
-                                    src={mood.image}
-                                    alt={mood.title}
-                                    className={`h-full w-full object-cover ${mood.objectPosition} transition-transform duration-700 ease-out group-hover:scale-105`}
-                                />
-                                <div className="pointer-events-none absolute inset-0 rounded-t-[999px] ring-1 ring-inset ring-white/40" />
+                            <div className="relative aspect-[3/4.6] w-full drop-shadow-sm transition-all duration-300 group-hover:drop-shadow-xl">
+                                <div
+                                    style={{ clipPath: "url(#mughal-arch-clip)" }}
+                                    className={`relative h-full w-full overflow-hidden ${mood.bgClass}`}
+                                >
+                                    <img
+                                        src={mood.image}
+                                        alt={mood.title}
+                                        className={`h-full w-full object-cover ${mood.objectPosition} transition-transform duration-700 ease-out group-hover:scale-105`}
+                                    />
+                                </div>
+
+                                <svg
+                                    viewBox="0 0 300 460"
+                                    preserveAspectRatio="none"
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-0 h-full w-full"
+                                >
+                                    <path
+                                        d="M 150 0 C 151.2 11.5, 153 25.3, 154.2 39.1 C 168 64.4, 264 96.6, 279 188.6 L 295.5 188.6 L 295.5 460 L 4.5 460 L 4.5 188.6 L 21 188.6 C 36 96.6, 132 64.4, 145.8 39.1 C 147 25.3, 148.8 11.5, 150 0 Z"
+                                        fill="none"
+                                        stroke="#d9cbb8"
+                                        strokeWidth="3"
+                                        vectorEffect="non-scaling-stroke"
+                                    />
+                                </svg>
                             </div>
 
                             {/* Card Caption */}
