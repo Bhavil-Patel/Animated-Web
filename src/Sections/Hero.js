@@ -1,7 +1,21 @@
 import React from "react";
 import heroImage from "../Assets/Images/Hero-Bg.png";
+import ladyGoldWalk from "../Assets/Images/Lady-Gold-Walk.jpg";
+import ladyMaroonWalk from "../Assets/Images/Lady-Maroon-Walk.jpg";
+import ladyGoldSeated from "../Assets/Images/Lady-Gold-Seated.jpg";
+import ladyMaroonSeated from "../Assets/Images/Lady-Maroon-Seated.jpg";
+import ChromaKeyImage from "../Component/ChromaKeyImage";
 
-function Hero({ imageRef, contentRef, overlayRef, scrollIndicatorRef }) {
+function Hero({
+  imageRef,
+  contentRef,
+  overlayRef,
+  scrollIndicatorRef,
+  ladyGoldWalkRef,
+  ladyMaroonWalkRef,
+  ladyGoldSeatedRef,
+  ladyMaroonSeatedRef,
+}) {
   return (
     <section className="relative h-screen w-full overflow-hidden bg-black text-left">
       {/* Background image */}
@@ -17,8 +31,43 @@ function Hero({ imageRef, contentRef, overlayRef, scrollIndicatorRef }) {
       {/* Overlay */}
       <div
         ref={overlayRef}
-        className="hero-overlay absolute inset-0 bg-black opacity-30"
+        className="hero-overlay absolute inset-0 z-[2] bg-black opacity-30"
       />
+
+      {/* Two ladies walking & sitting on the center chairs (scroll-driven) */}
+      <div className="pointer-events-none absolute inset-0 z-[5] overflow-hidden">
+        {/* Left lady (Gold Kanjivaram saree) - walking */}
+        <ChromaKeyImage
+          ref={ladyGoldWalkRef}
+          src={ladyGoldWalk}
+          alt="Woman in gold Kanjivaram silk saree walking"
+          className="absolute bottom-[6vh] left-1/2 h-[52vh] w-auto -translate-x-1/2 opacity-0 will-change-transform md:h-[62vh]"
+        />
+
+        {/* Right lady (Maroon Kanjivaram saree) - walking */}
+        <ChromaKeyImage
+          ref={ladyMaroonWalkRef}
+          src={ladyMaroonWalk}
+          alt="Woman in maroon Kanjivaram silk saree walking"
+          className="absolute bottom-[6vh] left-1/2 h-[52vh] w-auto -translate-x-1/2 opacity-0 will-change-transform md:h-[62vh]"
+        />
+
+        {/* Left lady (Gold Kanjivaram saree) - seated on left chair */}
+        <ChromaKeyImage
+          ref={ladyGoldSeatedRef}
+          src={ladyGoldSeated}
+          alt="Woman in gold Kanjivaram silk saree seated"
+          className="absolute bottom-[6vh] left-[52.5%] h-[50vh] w-auto -translate-x-1/2 opacity-0 will-change-transform md:h-[58vh]"
+        />
+
+        {/* Right lady (Maroon Kanjivaram saree) - seated on right chair */}
+        <ChromaKeyImage
+          ref={ladyMaroonSeatedRef}
+          src={ladyMaroonSeated}
+          alt="Woman in maroon Kanjivaram silk saree seated"
+          className="absolute bottom-[6vh] left-[51%] h-[50vh] w-auto -translate-x-1/2 opacity-0 will-change-transform md:h-[58vh]"
+        />
+      </div>
 
       {/* Hero content */}
       <div
