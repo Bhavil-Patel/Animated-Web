@@ -18,6 +18,7 @@ function Home({ onCurtainDisappear }) {
     const ladyMaroonWalkRef = useRef(null);
     const ladyGoldSeatedRef = useRef(null);
     const ladyMaroonSeatedRef = useRef(null);
+    const scrollTextRefs = useRef([]);
     const onCurtainDisappearRef = useRef(onCurtainDisappear);
 
     onCurtainDisappearRef.current = onCurtainDisappear;
@@ -142,6 +143,30 @@ function Home({ onCurtainDisappear }) {
                 { opacity: 1, y: 0, scale: 1, duration: 0.65, ease: "none" },
                 4.2
             );
+
+            // Phase 4: 4 scroll-driven hero story texts (strictly on scroll)
+            const textTimings = [
+                { start: 1.8, hold: 0.4, end: 2.6, stayVisible: false },
+                { start: 2.6, hold: 0.4, end: 3.4, stayVisible: false },
+                { start: 3.4, hold: 0.4, end: 4.2, stayVisible: false },
+                { start: 4.2, hold: 0.55, end: 4.95, stayVisible: false },
+            ];
+
+            textTimings.forEach((timing, idx) => {
+                const el = scrollTextRefs.current[idx];
+                if (!el) return;
+
+                tl.set(el, { opacity: 0, y: 24 }, 0);
+                tl.to(el, { opacity: 1, y: 0, duration: 0.25, ease: "none" }, timing.start);
+
+                if (!timing.stayVisible) {
+                    tl.to(
+                        el,
+                        { opacity: 0, y: -16, duration: 0.2, ease: "none" },
+                        timing.start + 0.25 + timing.hold
+                    );
+                }
+            });
         }, sectionRef);
 
         return () => ctx.revert();
@@ -162,6 +187,7 @@ function Home({ onCurtainDisappear }) {
                     ladyMaroonWalkRef={ladyMaroonWalkRef}
                     ladyGoldSeatedRef={ladyGoldSeatedRef}
                     ladyMaroonSeatedRef={ladyMaroonSeatedRef}
+                    scrollTextRefs={scrollTextRefs}
                 />
             </div>
 

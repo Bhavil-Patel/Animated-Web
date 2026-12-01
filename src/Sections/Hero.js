@@ -5,6 +5,34 @@ import ladyMaroonWalk from "../Assets/Images/Lady-Maroon-Walk.jpg";
 import ladyGoldSeated from "../Assets/Images/Lady-Gold-Seated.jpg";
 import ladyMaroonSeated from "../Assets/Images/Lady-Maroon-Seated.jpg";
 import ChromaKeyImage from "../Component/ChromaKeyImage";
+import { ChevronRight } from "lucide-react";
+
+const SCROLL_TEXTS = [
+  {
+    tag: "01 · The Loom",
+    title: ["Woven by hand, thread", "by thread."],
+    subtitle: "Each Kanjivaram takes up to twenty days on a traditional pit loom.",
+    positionClass: "bottom-12 right-6 text-right md:bottom-20 md:right-16 lg:right-24",
+  },
+  {
+    tag: "02 · The Zari",
+    title: ["Gold that catches", "temple light."],
+    subtitle: "Silk and zari interlocked, so the lustre never lets go.",
+    positionClass: "top-12 left-6 text-left md:top-20 md:left-16 lg:left-24",
+  },
+  {
+    tag: "03 · The Drape",
+    title: ["Made to move with you."],
+    subtitle: "Heavy enough to hold its form, light enough to feel effortless.",
+    positionClass: "bottom-12 right-6 text-right md:bottom-20 md:right-16 lg:right-24",
+  },
+  {
+    tag: "04 · The Heritage",
+    title: ["An heirloom from the", "first fold."],
+    subtitle: "Worn once, kept for generations.",
+    positionClass: "top-12 left-6 text-left md:top-20 md:left-16 lg:left-24",
+  },
+];
 
 function Hero({
   imageRef,
@@ -15,6 +43,7 @@ function Hero({
   ladyMaroonWalkRef,
   ladyGoldSeatedRef,
   ladyMaroonSeatedRef,
+  scrollTextRefs,
 }) {
   return (
     <section className="relative h-screen w-full overflow-hidden bg-black text-left">
@@ -79,16 +108,65 @@ function Hero({
             Heritage · Craft · Elegance
           </p>
 
-          <h1 className="text-5xl font-light leading-[0.95] tracking-tight text-white md:text-7xl lg:text-9xl">
-            Woven
-            <br />
-            for the Divine.
+          <h1 className="text-3xl md:text-5xl lg:text-7xl font-light leading-[0.95] tracking-tight text-white">
+            Woven for the Divine.
           </h1>
 
           <p className="mt-8 max-w-md text-sm leading-7 text-white/80 md:text-base">
             A timeless expression of craftsmanship, tradition and elegance.
           </p>
+
+          <div className="flex flex-wrap gap-3 mt-2">
+            <button className="group rounded-full bg-red-600 px-5 py-2 text-white transition-all duration-300 hover:translate-y-0.5 hover:bg-red-700 active:scale-95">
+              <span className="flex items-center gap-2">
+                Try The Look
+                <span className="transition-transform duration-300 group-hover:translate-x-1">
+                  <ChevronRight size={16} />
+                </span>
+              </span>
+            </button>
+
+            <button className="group rounded-full bg-slate-200 px-5 py-2 text-gray-900 transition-all duration-300 hover:translate-y-0.5 hover:bg-white active:scale-95">
+              <span className="flex items-center gap-2">
+                Browse the Rack
+                <span className="transition-transform duration-300 group-hover:translate-x-1">
+                  <ChevronRight size={16} />
+                </span>
+              </span>
+            </button>
+          </div>
+
         </div>
+      </div>
+
+      {/* 4 Scroll-driven story texts */}
+      <div className="pointer-events-none absolute inset-0 z-10">
+        {SCROLL_TEXTS.map((item, idx) => (
+          <div
+            key={item.tag}
+            ref={(el) => {
+              if (scrollTextRefs?.current) {
+                scrollTextRefs.current[idx] = el;
+              }
+            }}
+            className={`absolute max-w-md opacity-0 will-change-transform ${item.positionClass}`}
+          >
+            <p className="mb-2 text-[10px] uppercase tracking-[0.35em] text-amber-200/90 md:text-xs">
+              {item.tag}
+            </p>
+            <h2 className="text-2xl font-light leading-[1.1] tracking-tight text-white drop-shadow-md md:text-4xl lg:text-5xl">
+              {item.title.map((line, lineIdx) => (
+                <React.Fragment key={lineIdx}>
+                  {line}
+                  {lineIdx < item.title.length - 1 && <br />}
+                </React.Fragment>
+              ))}
+            </h2>
+            <p className="mt-3 text-xs leading-relaxed text-white/80 drop-shadow md:text-sm">
+              {item.subtitle}
+            </p>
+          </div>
+        ))}
       </div>
 
       {/* Scroll indicator */}
