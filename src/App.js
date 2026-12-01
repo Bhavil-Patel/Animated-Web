@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import './App.css';
-import Navbar from './Component/Navbar';
+import Navbar from './Components/Navbar';
 import Home from './Pages/Home';
 import SixMoods from './Sections/SixMoods';
 

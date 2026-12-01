@@ -2,12 +2,12 @@ import React, { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-import banaraseeSilkPlainSaree from "../Assets/Images/Banarasee Handloom Semi Silk Plain Saree.webp"
-import embellishedSilkBlendSaree from "../Assets/Images/Embellished Embroidered Silk Blend Saree.webp"
-import magentaPinkFloralWovenDesign from "../Assets/Images/Magenta Pink Floral Woven Design.webp"
-import magentaPinkKanchipuramSilkSaree from "../Assets/Images/Magenta Pink Kanchipuram Silk Saree.avif"
-import royalPinkKanjivaramSilkSaree from "../Assets/Images/Royal Pink Woven Kanjivaram Silk Saree.jpg"
-import traditionDrapedElegance from "../Assets/Images/tradition, draped in elegance.webp"
+import banaraseeSilkPlainSaree from "../Assets/Images/Banarasee Handloom Semi Silk Plain Saree.webp";
+import embellishedSilkBlendSaree from "../Assets/Images/Embellished Embroidered Silk Blend Saree.webp";
+import magentaPinkFloralWovenDesign from "../Assets/Images/Magenta Pink Floral Woven Design.webp";
+import magentaPinkKanchipuramSilkSaree from "../Assets/Images/Magenta Pink Kanchipuram Silk Saree.avif";
+import royalPinkKanjivaramSilkSaree from "../Assets/Images/Royal Pink Woven Kanjivaram Silk Saree.jpg";
+import traditionDrapedElegance from "../Assets/Images/tradition, draped in elegance.webp";
 
 gsap.registerPlugin(ScrollTrigger);
 
