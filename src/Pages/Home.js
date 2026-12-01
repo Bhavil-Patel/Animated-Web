@@ -31,12 +31,12 @@ function Home({ onCurtainDisappear }) {
                 scrollTrigger: {
                     trigger: sectionRef.current,
                     start: "top top",
-                    end: "+=480%",
+                    end: "+=620%",
                     scrub: 1,
                     pin: true,
                     anticipatePin: 1,
                     onUpdate: (self) => {
-                        const shouldHideNavbar = self.progress >= 0.32;
+                        const shouldHideNavbar = self.progress >= 0.25;
                         if (shouldHideNavbar !== navbarHidden) {
                             navbarHidden = shouldHideNavbar;
                             onCurtainDisappearRef.current?.(shouldHideNavbar);
@@ -149,7 +149,7 @@ function Home({ onCurtainDisappear }) {
                 { start: 1.8, hold: 0.4, end: 2.6, stayVisible: false },
                 { start: 2.6, hold: 0.4, end: 3.4, stayVisible: false },
                 { start: 3.4, hold: 0.4, end: 4.2, stayVisible: false },
-                { start: 4.2, hold: 0.55, end: 4.95, stayVisible: false },
+                { start: 4.2, hold: 1.4, end: 5.8, stayVisible: true },
             ];
 
             textTimings.forEach((timing, idx) => {
@@ -167,6 +167,9 @@ function Home({ onCurtainDisappear }) {
                     );
                 }
             });
+
+            // Hold the final seated hero state so SixMoods only slides up after both ladies are seated
+            tl.to({}, { duration: 1.5 }, 4.85);
         }, sectionRef);
 
         return () => ctx.revert();

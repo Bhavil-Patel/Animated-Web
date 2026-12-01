@@ -2,6 +2,7 @@ import { useState } from 'react';
 import './App.css';
 import Navbar from './Component/Navbar';
 import Home from './Pages/Home';
+import SixMoods from './Sections/SixMoods';
 
 function App() {
   const [curtainDisappeared, setCurtainDisappeared] = useState(false);
@@ -10,6 +11,7 @@ function App() {
     <div className="App">
       <Navbar hidden={curtainDisappeared} />
       <Home onCurtainDisappear={setCurtainDisappeared} />
+      <SixMoods />
     </div>
   );
 }
