@@ -1,6 +1,5 @@
 import React, { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import redSilkEmbroideredSaree from "../Assets/Images/Red Silk Embroidered Saree with Full Sleeve Silk Blouse.png";
 import redBridalSareewithSilverEmbroidery from "../Assets/Images/Red Bridal Saree with Silver Embroidery Designer Blouse.png";
@@ -8,8 +7,6 @@ import elegantHandcraftedSaree from "../Assets/Images/Elegant Handcrafted Saree.
 import greenViscosCottonPalluSaree from "../Assets/Images/Green Viscos Cotton Pallu Saree.png";
 import pureSilkClassyNightBlueColourSaree from "../Assets/Images/pure silk Classy Night Blue Colour Saree.png";
 import traditionDrapedElegance from "../Assets/Images/tradition, draped in elegance.webp";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const TICKER_ITEMS = [
     "KANCHIPURAM",
@@ -59,11 +56,8 @@ const MOODS = [
     },
 ];
 
-function SixMoods() {
-    const sectionRef = useRef(null);
+function SixMoods({ headerRef, cardsRef }) {
     const tickerTrackRef = useRef(null);
-    const headerRef = useRef(null);
-    const cardsRef = useRef([]);
 
     useLayoutEffect(() => {
         const ctx = gsap.context(() => {
@@ -74,53 +68,13 @@ function SixMoods() {
                 ease: "none",
                 repeat: -1,
             });
-
-            // Scroll-driven header reveal
-            gsap.fromTo(
-                headerRef.current,
-                { y: 40, opacity: 0 },
-                {
-                    y: 0,
-                    opacity: 1,
-                    ease: "none",
-                    scrollTrigger: {
-                        trigger: sectionRef.current,
-                        start: "top 85%",
-                        end: "top 45%",
-                        scrub: 1,
-                    },
-                }
-            );
-
-            // Scroll-driven staggered reveal for the 6 arched mood cards
-            gsap.fromTo(
-                cardsRef.current,
-                { y: 65, opacity: 0, scale: 0.96 },
-                {
-                    y: 0,
-                    opacity: 1,
-                    scale: 1,
-                    stagger: 0.08,
-                    ease: "none",
-                    scrollTrigger: {
-                        trigger: sectionRef.current,
-                        start: "top 78%",
-                        end: "top 25%",
-                        scrub: 1,
-                    },
-                }
-            );
-        }, sectionRef);
+        }, tickerTrackRef);
 
         return () => ctx.revert();
     }, []);
 
     return (
-        <section
-            id="mood"
-            ref={sectionRef}
-            className="relative z-20 -mt-[100vh] w-full overflow-hidden bg-[#faf7f2] text-left text-[#1f1a17] shadow-[0_-20px_60px_rgba(0,0,0,0.35)]"
-        >
+        <>
             {/* Top Maroon Marquee Ribbon */}
             <div className="relative z-10 overflow-hidden bg-[#6b1230] py-3.5 text-[#f6e7c8] shadow-md">
                 <div
@@ -220,7 +174,7 @@ function SixMoods() {
                     ))}
                 </div>
             </div>
-        </section>
+        </>
     );
 }
 
