@@ -22,43 +22,37 @@ const TICKER_ITEMS = [
 
 const MOODS = [
     {
-        title: "Red Bridal Saree with Silver Embroidery Designer Blouse",
-        subtitle: "Temple Gold",
+        title: "Red Bridal Saree with Silver Embroidery",
         image: redBridalSareewithSilverEmbroidery,
         bgClass: "bg-gradient-to-b from-[#e8efe5] to-[#c7d6c3]",
         objectPosition: "object-top",
     },
     {
         title: "Pink Multi Colored Sequin Saree",
-        subtitle: "Royal Zari",
         image: elegantHandcraftedSaree,
         bgClass: "bg-gradient-to-b from-[#f0e4e8] to-[#d4bcc4]",
         objectPosition: "object-top",
     },
     {
-        title: "Red Silk Embroidered Saree with Full Sleeve Silk Blouse",
-        subtitle: "Bridal Crimson",
+        title: "Red Silk Embroidered Saree",
         image: redSilkEmbroideredSaree,
         bgClass: "bg-gradient-to-b from-[#f3e7d9] to-[#d9c3aa]",
         objectPosition: "object-top",
     },
     {
         title: "Green Viscos Cotton Pallu Saree",
-        subtitle: "Sacred Weave",
         image: greenViscosCottonPalluSaree,
         bgClass: "bg-gradient-to-b from-[#f5ebd6] to-[#dec89c]",
         objectPosition: "object-top",
     },
     {
         title: "tradition, draped in elegance",
-        subtitle: "Handloom Heritage",
         image: traditionDrapedElegance,
         bgClass: "bg-gradient-to-b from-[#f2e2df] to-[#d4b2ac]",
         objectPosition: "object-center",
     },
     {
         title: "pure silk Classy Night Blue Colour Saree",
-        subtitle: "Curated Vault",
         image: pureSilkClassyNightBlueColourSaree,
         bgClass: "bg-gradient-to-b from-[#ebe6e0] to-[#cfc6ba]",
         objectPosition: "object-center",
@@ -156,13 +150,12 @@ function SixMoods() {
                     <div>
                         <div className="mb-3 flex items-center gap-3">
                             <span className="h-[1px] w-8 bg-[#8b1e3f]" />
-                            <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#8b1e3f] md:text-xs">
-                                The Archive
-                            </p>
+                            <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#8b1e3f] md:text-xs">The Archive</p>
+                            <span className="h-[1px] w-8 bg-[#8b1e3f]" />
                         </div>
                         <h2 className="font-serif text-4xl font-light tracking-tight text-[#1f1a17] md:text-5xl lg:text-6xl">
                             Six Moods.{" "}
-                            <span className="text-[#8b1e3f]">Timeless Drapes</span>
+                            <span className="inline-block bg-gradient-to-r from-[#4b212e] via-[#8f1d41] to-[#b55a4c] bg-clip-text text-5xl font-semibold tracking-tight text-transparent">Timeless Drapes</span>
                         </h2>
                     </div>
 
@@ -189,7 +182,7 @@ function SixMoods() {
                             }}
                             className="group cursor-pointer hover:!-translate-y-1 duration-300 ease-out"
                         >
-                            <div className="relative aspect-[3/4.6] w-full drop-shadow-sm transition-all duration-300 group-hover:drop-shadow-xl">
+                            <div className="relative aspect-[2.5/4.6] w-full drop-shadow-sm transition-all duration-300 group-hover:drop-shadow-xl">
                                 <div
                                     style={{ clipPath: "url(#mughal-arch-clip)" }}
                                     className={`relative h-full w-full overflow-hidden ${mood.bgClass}`}
@@ -222,25 +215,9 @@ function SixMoods() {
                                 <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#1f1a17] transition-colors group-hover:text-[#8b1e3f] md:text-[11px]">
                                     {mood.title}
                                 </p>
-                                <p className="mt-0.5 text-[10px] tracking-wide text-neutral-500">
-                                    {mood.subtitle}
-                                </p>
                             </div>
                         </div>
                     ))}
-                </div>
-
-                {/* Bottom Footer Action */}
-                <div className="mt-12 flex items-center justify-between border-t border-[#e7dfd3] pt-6">
-                    <a
-                        href="#tryTheLook"
-                        className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#8b1e3f] transition-opacity hover:opacity-75 md:text-xs"
-                    >
-                        Explore Head-to-Toe →
-                    </a>
-                    <span className="text-[10px] uppercase tracking-[0.22em] text-neutral-400">
-                        06 Curated Editions
-                    </span>
                 </div>
             </div>
         </section>

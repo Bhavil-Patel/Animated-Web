@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-import curtainImage from "../Assets/Images/Ornate Red and Gold Silk Curtain.png";
+import curtainImage from "../Assets/Images/Curtain.png";
 import Hero from "../Sections/Hero";
 import { buildHomeTimeline } from "../animations/homeTimeline";
 
