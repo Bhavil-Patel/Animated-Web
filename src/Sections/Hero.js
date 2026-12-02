@@ -1,10 +1,10 @@
 import React from "react";
 import { ChevronRight } from "lucide-react";
-import heroImage from "../Assets/Images/Hero-Bg.png";
-import ladyGoldWalk from "../Assets/Images/Lady-Gold-Walk.jpg";
-import ladyMaroonWalk from "../Assets/Images/Lady-Maroon-Walk.jpg";
-import ladyGoldSeated from "../Assets/Images/Lady-Gold-Seated.jpg";
-import ladyMaroonSeated from "../Assets/Images/Lady-Maroon-Seated.jpg";
+import heroImage from "../Assets/Images/Hero/Hero-Bg.png";
+import ladyGoldWalk from "../Assets/Images/Hero/Lady-Gold-Walk.jpg";
+import ladyMaroonWalk from "../Assets/Images/Hero/Lady-Maroon-Walk.jpg";
+import ladyGoldSeated from "../Assets/Images/Hero/Lady-Gold-Seated.jpg";
+import ladyMaroonSeated from "../Assets/Images/Hero/Lady-Maroon-Seated.jpg";
 import ChromaKeyImage from "../Components/ChromaKeyImage";
 
 const HERO_SCROLL_TEXTS = [

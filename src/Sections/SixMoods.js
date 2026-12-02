@@ -1,12 +1,12 @@
 import React, { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 
-import redSilkEmbroideredSaree from "../Assets/Images/Red Silk Embroidered Saree with Full Sleeve Silk Blouse.png";
-import redBridalSareewithSilverEmbroidery from "../Assets/Images/Red Bridal Saree with Silver Embroidery Designer Blouse.png";
-import elegantHandcraftedSaree from "../Assets/Images/Elegant Handcrafted Saree.png";
-import greenViscosCottonPalluSaree from "../Assets/Images/Green Viscos Cotton Pallu Saree.png";
-import pureSilkClassyNightBlueColourSaree from "../Assets/Images/pure silk Classy Night Blue Colour Saree.png";
-import traditionDrapedElegance from "../Assets/Images/tradition, draped in elegance.webp";
+import redSilkEmbroideredSaree from "../Assets/Images/Moods/Red Silk Embroidered Saree with Full Sleeve Silk Blouse.png";
+import redBridalSareewithSilverEmbroidery from "../Assets/Images/Moods/Red Bridal Saree with Silver Embroidery Designer Blouse.png";
+import elegantHandcraftedSaree from "../Assets/Images/Moods/Elegant Handcrafted Saree.png";
+import greenViscosCottonPalluSaree from "../Assets/Images/Moods/Green Viscos Cotton Pallu Saree.png";
+import pureSilkClassyNightBlueColourSaree from "../Assets/Images/Moods/pure silk Classy Night Blue Colour Saree.png";
+import traditionDrapedElegance from "../Assets/Images/Moods/tradition, draped in elegance.webp";
 
 const TICKER_ITEMS = [
     "KANCHIPURAM",
@@ -107,9 +107,9 @@ function SixMoods({ headerRef, cardsRef }) {
                             <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#8b1e3f] md:text-xs">The Archive</p>
                             <span className="h-[1px] w-8 bg-[#8b1e3f]" />
                         </div>
-                        <h2 className="font-serif text-4xl font-light tracking-tight text-[#1f1a17] md:text-5xl lg:text-6xl">
+                        <h2 className="font-[sans-serif] text-4xl tracking-tight text-[#1f1a17] md:text-5xl lg:text-6xl font-semibold">
                             Six Moods.{" "}
-                            <span className="inline-block bg-gradient-to-r from-[#4b212e] via-[#8f1d41] to-[#b55a4c] bg-clip-text text-5xl font-semibold tracking-tight text-transparent">Timeless Drapes</span>
+                            <span className="inline-block bg-gradient-to-r from-[#4b212e] via-[#8f1d41] to-[#b55a4c] bg-clip-text text-5xl tracking-tight text-transparent">Timeless Drapes</span>
                         </h2>
                     </div>
 
