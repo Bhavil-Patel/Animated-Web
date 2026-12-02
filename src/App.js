@@ -1,18 +1,38 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import './App.css';
 import Navbar from './Components/Navbar';
 import Home from './Pages/Home';
 import SixMoods from './Sections/SixMoods';
+import TryTheLook from './Sections/TryTheLook';
 
 gsap.registerPlugin(ScrollTrigger);
 
 function App() {
   const [curtainDisappeared, setCurtainDisappeared] = useState(false);
+  const [scrollingUp, setScrollingUp] = useState(false);
+  const [bagItems, setBagItems] = useState({});
   const sectionRef = useRef(null);
   const headerRef = useRef(null);
   const cardsRef = useRef([]);
+
+  const bagCount = Object.values(bagItems).filter(Boolean).length;
+
+  useEffect(() => {
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y < lastY - 4) {
+        setScrollingUp(true);
+      } else if (y > lastY + 4) {
+        setScrollingUp(false);
+      }
+      lastY = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
@@ -57,16 +77,19 @@ function App() {
   }, []);
 
   return (
-    <div className="App">
-      <Navbar hidden={curtainDisappeared} />
-      <Home onCurtainDisappear={setCurtainDisappeared} />
-      <section
-        id="mood"
-        ref={sectionRef}
-        className="relative z-20 -mt-[100vh] w-full overflow-hidden bg-[#faf7f2] text-left text-[#1f1a17] shadow-[0_-20px_60px_rgba(0,0,0,0.35)]"
-      >
-        <SixMoods headerRef={headerRef} cardsRef={cardsRef} />
-      </section>
+    <div className="App bg-black">
+      <div className="max-w-[1910px] w-full mx-auto">
+        <Navbar hidden={curtainDisappeared && !scrollingUp} bagCount={bagCount} />
+        <Home onCurtainDisappear={setCurtainDisappeared} />
+        <section
+          id="mood"
+          ref={sectionRef}
+          className="relative z-20 -mt-[100vh] w-full overflow-hidden bg-[#faf7f2] text-left text-[#1f1a17] shadow-[0_-20px_60px_rgba(0,0,0,0.35)]"
+        >
+          <SixMoods headerRef={headerRef} cardsRef={cardsRef} />
+          <TryTheLook bagItems={bagItems} setBagItems={setBagItems} />
+        </section>
+      </div>
     </div>
   );
 }

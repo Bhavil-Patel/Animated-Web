@@ -28,7 +28,7 @@ function BagIcon() {
   );
 }
 
-export default function DummyNavbar({ hidden = false }) {
+export default function DummyNavbar({ hidden = false, bagCount = 0 }) {
   const [active, setActive] = useState(() => window.location.hash || "#home");
   const [open, setOpen] = useState(false);
 
@@ -87,8 +87,17 @@ export default function DummyNavbar({ hidden = false }) {
           <button type="button" aria-label="Search" className="rounded-full p-2 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
             <SearchIcon />
           </button>
-          <button type="button" aria-label="Cart" className="rounded-full p-2 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
+          <button
+            type="button"
+            aria-label={bagCount > 0 ? `Cart (${bagCount} items)` : "Cart"}
+            className="relative rounded-full p-2 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+          >
             <BagIcon />
+            {bagCount > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-300 px-1 text-[10px] font-bold leading-none text-[#4a0d22] shadow">
+                {bagCount > 99 ? "99+" : bagCount}
+              </span>
+            )}
           </button>
           <a
             href="#store"
