@@ -84,10 +84,12 @@ function TryTheLook({ bagItems: externalBagItems, setBagItems: externalSetBagIte
         if (!stage || !ring) return;
 
         const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const AUTO = reduceMotion ? 0 : 0;
+        const AUTO = reduceMotion ? 0 : -0.10;
 
         let rot = -lastFrontLookIdxRef.current * STEP;
         let vel = 0;
+        let autoSpeed = 0;
+        let hovering = false;
         let snapTo = null;
         let snapLookIdx = null;
         let downCard = null;
@@ -135,7 +137,8 @@ function TryTheLook({ bagItems: externalBagItems, setBagItems: externalSetBagIte
             if (!dragging) {
                 if (snapTo !== null) {
                     const diff = snapTo - rot;
-                    rot += diff * 0.12;
+                    rot += diff * 0.09;
+                    autoSpeed = 0;
                     if (Math.abs(diff) < 0.05) {
                         rot = snapTo;
                         snapTo = null;
@@ -144,11 +147,18 @@ function TryTheLook({ bagItems: externalBagItems, setBagItems: externalSetBagIte
                 } else if (Math.abs(vel) > 0.02) {
                     rot += vel;
                     vel *= 0.95;
+                    autoSpeed = 0;
                 } else {
                     vel = 0;
                     idle++;
-                    if (idle > 120 && AUTO) rot += AUTO;
+                    const targetAuto = idle > 60 && !hovering ? AUTO : 0;
+                    autoSpeed += (targetAuto - autoSpeed) * 0.05;
+                    if (Math.abs(autoSpeed) > 0.001) {
+                        rot += autoSpeed;
+                    }
                 }
+            } else {
+                autoSpeed = 0;
             }
             render();
             raf = requestAnimationFrame(tick);
@@ -239,6 +249,11 @@ function TryTheLook({ bagItems: externalBagItems, setBagItems: externalSetBagIte
             }
         };
 
+        const onEnter = () => { hovering = true; };
+        const onLeave = () => { hovering = false; };
+
+        stage.addEventListener("pointerenter", onEnter);
+        stage.addEventListener("pointerleave", onLeave);
         stage.addEventListener("pointerdown", onDown);
         stage.addEventListener("pointermove", onMove);
         stage.addEventListener("pointerup", onUp);
@@ -249,6 +264,8 @@ function TryTheLook({ bagItems: externalBagItems, setBagItems: externalSetBagIte
         return () => {
             cancelAnimationFrame(raf);
             window.removeEventListener("resize", fit);
+            stage.removeEventListener("pointerenter", onEnter);
+            stage.removeEventListener("pointerleave", onLeave);
             stage.removeEventListener("pointerdown", onDown);
             stage.removeEventListener("pointermove", onMove);
             stage.removeEventListener("pointerup", onUp);
