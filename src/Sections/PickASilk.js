@@ -62,8 +62,8 @@ const SILK_WEAVES = [
 // Duplicate the 6 weaves so the arc wraps seamlessly off-screen on wide viewports
 const RING_ITEMS = [...SILK_WEAVES, ...SILK_WEAVES];
 const TOTAL_CARDS = RING_ITEMS.length;
-const ARC_RADIUS = 2150;
-const STEP_ANGLE = 6.2; // degrees between adjacent cards along the arc
+const ARC_RADIUS = 4500;
+const STEP_ANGLE = 3.1; // degrees between adjacent cards along the arc
 const TOTAL_SPAN = TOTAL_CARDS * STEP_ANGLE;
 const HALF_SPAN = TOTAL_SPAN / 2;
 
@@ -215,9 +215,8 @@ function PickASilk({ bagItems: externalBagItems, setBagItems: externalSetBagItem
         const rotateY = nx * 22; // ±11deg
         const rotateX = -ny * 18; // ±9deg
 
-        tiltEl.style.transition = "transform 100ms ease-out, box-shadow 250ms ease-out";
+        tiltEl.style.transition = "transform 100ms ease-out, 250ms ease-out";
         tiltEl.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-10px) scale(1.05)`;
-        tiltEl.style.boxShadow = `${(-nx * 24).toFixed(1)}px ${(26 - ny * 12).toFixed(1)}px 55px rgba(31, 26, 23, 0.34)`;
 
         const modelEl = modelRefs.current[idx];
         if (modelEl) {
@@ -238,9 +237,8 @@ function PickASilk({ bagItems: externalBagItems, setBagItems: externalSetBagItem
         }
         const tiltEl = tiltRefs.current[idx];
         if (tiltEl) {
-            tiltEl.style.transition = "transform 450ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 450ms ease-out";
+            tiltEl.style.transition = "transform 450ms cubic-bezier(0.22, 1, 0.36, 1), 450ms ease-out";
             tiltEl.style.transform = "rotateX(0deg) rotateY(0deg) translateY(0px) scale(1)";
-            tiltEl.style.boxShadow = "0 18px 40px rgba(31, 26, 23, 0.16)";
         }
 
         const modelEl = modelRefs.current[idx];
@@ -272,7 +270,6 @@ function PickASilk({ bagItems: externalBagItems, setBagItems: externalSetBagItem
                 </div>
             </div>
 
-            {/* Curved Arc Carousel */}
             <div
                 ref={stageRef}
                 onPointerDown={handlePointerDown}
@@ -285,7 +282,7 @@ function PickASilk({ bagItems: externalBagItems, setBagItems: externalSetBagItem
                         setIsDragging(false);
                     }
                 }}
-                className={`relative h-[430px] w-full select-none overflow-hidden pt-4 md:h-[510px] ${isDragging ? "cursor-grabbing" : "cursor-grab"}`}
+                className={`relative h-[430px] w-full select-none overflow-hidden pt-4 md:h-[540px] ${isDragging ? "cursor-grabbing" : "cursor-grab"}`}
                 style={{ touchAction: "pan-y" }}
             >
                 {RING_ITEMS.map((silk, idx) => {
@@ -302,10 +299,7 @@ function PickASilk({ bagItems: externalBagItems, setBagItems: externalSetBagItem
                         >
                             <div
                                 ref={(el) => { tiltRefs.current[idx] = el; }}
-                                style={{
-                                    backgroundColor: silk.bgColor,
-                                    boxShadow: "0 18px 40px rgba(31, 26, 23, 0.16)",
-                                }}
+                                style={{ backgroundColor: silk.bgColor, }}
                                 className="relative h-full w-full overflow-hidden rounded-[22px] will-change-transform"
                             >
                                 {/* Specular 3D Glare Overlay */}

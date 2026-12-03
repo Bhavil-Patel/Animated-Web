@@ -7,6 +7,7 @@ import Home from './Pages/Home';
 import SixMoods from './Sections/SixMoods';
 import TryTheLook from './Sections/TryTheLook';
 import PickASilk from './Sections/PickASilk';
+import Rail from './Sections/Rail';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -14,11 +15,13 @@ function App() {
   const [curtainDisappeared, setCurtainDisappeared] = useState(false);
   const [scrollingUp, setScrollingUp] = useState(false);
   const [bagItems, setBagItems] = useState({});
+  const [likedItems, setLikedItems] = useState({});
   const sectionRef = useRef(null);
   const headerRef = useRef(null);
   const cardsRef = useRef([]);
 
   const bagCount = Object.values(bagItems).filter(Boolean).length;
+  const likeCount = Object.values(likedItems).filter(Boolean).length;
 
   useEffect(() => {
     let lastY = window.scrollY;
@@ -80,7 +83,7 @@ function App() {
   return (
     <div className="App bg-black">
       <div className="max-w-[1910px] w-full mx-auto">
-        <Navbar hidden={curtainDisappeared && !scrollingUp} bagCount={bagCount} />
+        <Navbar hidden={curtainDisappeared && !scrollingUp} bagCount={bagCount} likeCount={likeCount} />
         <Home onCurtainDisappear={setCurtainDisappeared} />
         <section
           id="mood"
@@ -90,6 +93,12 @@ function App() {
           <SixMoods headerRef={headerRef} cardsRef={cardsRef} />
           <TryTheLook bagItems={bagItems} setBagItems={setBagItems} />
           <PickASilk bagItems={bagItems} setBagItems={setBagItems} />
+          <Rail
+            bagItems={bagItems}
+            setBagItems={setBagItems}
+            likedItems={likedItems}
+            setLikedItems={setLikedItems}
+          />
         </section>
       </div>
     </div>

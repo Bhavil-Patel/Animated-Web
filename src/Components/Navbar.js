@@ -1,3 +1,4 @@
+import { Heart } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const LINKS = [
@@ -10,15 +11,6 @@ const LINKS = [
   { label: "The World", href: "#world" },
 ];
 
-function SearchIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="11" cy="11" r="7" />
-      <path d="m20 20-3.5-3.5" />
-    </svg>
-  );
-}
-
 function BagIcon() {
   return (
     <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -28,7 +20,7 @@ function BagIcon() {
   );
 }
 
-export default function DummyNavbar({ hidden = false, bagCount = 0 }) {
+export default function DummyNavbar({ hidden = false, bagCount = 0, likeCount = 0 }) {
   const [active, setActive] = useState(() => window.location.hash || "#home");
   const [open, setOpen] = useState(false);
 
@@ -84,8 +76,17 @@ export default function DummyNavbar({ hidden = false, bagCount = 0 }) {
 
         {/* Right side */}
         <div className="flex items-center gap-2 sm:gap-3">
-          <button type="button" aria-label="Search" className="rounded-full p-2 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
-            <SearchIcon />
+          <button
+            type="button"
+            aria-label={likeCount > 0 ? `Wishlist (${likeCount} items)` : "Wishlist"}
+            className="relative rounded-full p-2 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+          >
+            <Heart className="h-5 w-5" />
+            {likeCount > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-300 px-1 text-[10px] font-bold leading-none text-[#4a0d22] shadow">
+                {likeCount > 99 ? "99+" : likeCount}
+              </span>
+            )}
           </button>
           <button
             type="button"
