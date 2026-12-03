@@ -6,6 +6,7 @@ import Navbar from './Components/Navbar';
 import Home from './Pages/Home';
 import SixMoods from './Sections/SixMoods';
 import TryTheLook from './Sections/TryTheLook';
+import PickASilk from './Sections/PickASilk';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -88,6 +89,7 @@ function App() {
         >
           <SixMoods headerRef={headerRef} cardsRef={cardsRef} />
           <TryTheLook bagItems={bagItems} setBagItems={setBagItems} />
+          <PickASilk bagItems={bagItems} setBagItems={setBagItems} />
         </section>
       </div>
     </div>
