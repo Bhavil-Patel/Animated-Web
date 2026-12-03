@@ -63,7 +63,7 @@ const SILK_WEAVES = [
 const RING_ITEMS = [...SILK_WEAVES, ...SILK_WEAVES];
 const TOTAL_CARDS = RING_ITEMS.length;
 const ARC_RADIUS = 2150;
-const STEP_ANGLE = 7.2; // degrees between adjacent cards along the arc
+const STEP_ANGLE = 6.2; // degrees between adjacent cards along the arc
 const TOTAL_SPAN = TOTAL_CARDS * STEP_ANGLE;
 const HALF_SPAN = TOTAL_SPAN / 2;
 
