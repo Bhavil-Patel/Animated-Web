@@ -12,6 +12,7 @@ import Rail from './Sections/Rail';
 import WornInLight from './Sections/WornInLight';
 import Drape from './Sections/Drape';
 import SilkInMotion from './Sections/SilkInMotion';
+import BridalCollection from './Sections/BridalCollection';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -116,6 +117,12 @@ function App() {
           />
           <Drape />
           <SilkInMotion
+            bagItems={bagItems}
+            setBagItems={setBagItems}
+            likedItems={likedItems}
+            setLikedItems={setLikedItems}
+          />
+          <BridalCollection
             bagItems={bagItems}
             setBagItems={setBagItems}
             likedItems={likedItems}

@@ -4,6 +4,7 @@ import { WORN_IN_LIGHT_ITEMS } from "../data/wornInLightData";
 import { LOOKS_DATA } from "../data/looksData";
 import { RAIL_ITEMS } from "../data/railData";
 import { REELS as SILK_REELS } from "../Sections/SilkInMotion";
+import { BRIDAL_ITEMS } from "../Sections/BridalCollection";
 
 const formatINR = (amount) => `₹${Number(amount).toLocaleString("en-IN")}`;
 
@@ -58,6 +59,21 @@ function resolveBagEntry(key) {
                 category: reel.category || "SILK IN MOTION",
                 price: reel.priceValue,
                 image: null,
+            };
+        }
+    }
+
+    // 3.6 Bridal Collection items (e.g. "bridal:bridal-04")
+    if (key.startsWith("bridal:")) {
+        const bridalId = key.slice(7);
+        const bridalItem = BRIDAL_ITEMS.find((b) => b.id === bridalId);
+        if (bridalItem) {
+            return {
+                key,
+                name: bridalItem.name,
+                category: bridalItem.category || "THE BRIDAL COLLECTION",
+                price: bridalItem.price,
+                image: bridalItem.image,
             };
         }
     }

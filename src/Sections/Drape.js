@@ -120,7 +120,7 @@ function Drape() {
     };
 
     const scrollToRack = () => {
-        const rackEl = document.getElementById("rack");
+        const rackEl = document.getElementById("bridalCollection");
         if (rackEl) {
             rackEl.scrollIntoView({ behavior: "smooth" });
         }
