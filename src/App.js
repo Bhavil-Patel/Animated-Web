@@ -3,11 +3,13 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import './App.css';
 import Navbar from './Components/Navbar';
+import CartModal from './Components/CartModal';
 import Home from './Pages/Home';
 import SixMoods from './Sections/SixMoods';
 import TryTheLook from './Sections/TryTheLook';
 import PickASilk from './Sections/PickASilk';
 import Rail from './Sections/Rail';
+import WornInLight from './Sections/WornInLight';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,6 +18,7 @@ function App() {
   const [scrollingUp, setScrollingUp] = useState(false);
   const [bagItems, setBagItems] = useState({});
   const [likedItems, setLikedItems] = useState({});
+  const [cartOpen, setCartOpen] = useState(false);
   const sectionRef = useRef(null);
   const headerRef = useRef(null);
   const cardsRef = useRef([]);
@@ -83,7 +86,12 @@ function App() {
   return (
     <div className="App bg-black">
       <div className="max-w-[1910px] w-full mx-auto">
-        <Navbar hidden={curtainDisappeared && !scrollingUp} bagCount={bagCount} likeCount={likeCount} />
+        <Navbar
+          hidden={curtainDisappeared && !scrollingUp}
+          bagCount={bagCount}
+          likeCount={likeCount}
+          onOpenCart={() => setCartOpen(true)}
+        />
         <Home onCurtainDisappear={setCurtainDisappeared} />
         <section
           id="mood"
@@ -99,8 +107,24 @@ function App() {
             likedItems={likedItems}
             setLikedItems={setLikedItems}
           />
+          <WornInLight
+            bagItems={bagItems}
+            setBagItems={setBagItems}
+            onOpenCart={() => setCartOpen(true)}
+          />
         </section>
       </div>
+      <CartModal
+        isOpen={cartOpen}
+        onClose={() => setCartOpen(false)}
+        bagItems={bagItems}
+        onRemoveItem={(key) =>
+          setBagItems((prev) => ({
+            ...prev,
+            [key]: !prev[key],
+          }))
+        }
+      />
     </div>
   );
 }

@@ -20,7 +20,7 @@ function BagIcon() {
   );
 }
 
-export default function DummyNavbar({ hidden = false, bagCount = 0, likeCount = 0 }) {
+export default function DummyNavbar({ hidden = false, bagCount = 0, likeCount = 0, onOpenCart }) {
   const [active, setActive] = useState(() => window.location.hash || "#home");
   const [open, setOpen] = useState(false);
 
@@ -90,6 +90,7 @@ export default function DummyNavbar({ hidden = false, bagCount = 0, likeCount = 
           </button>
           <button
             type="button"
+            onClick={onOpenCart}
             aria-label={bagCount > 0 ? `Cart (${bagCount} items)` : "Cart"}
             className="relative rounded-full p-2 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
           >
