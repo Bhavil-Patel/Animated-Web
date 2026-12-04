@@ -14,6 +14,7 @@ import WornInLight from './Sections/WornInLight';
 import Drape from './Sections/Drape';
 import SilkInMotion from './Sections/SilkInMotion';
 import BridalCollection from './Sections/BridalCollection';
+import OneWeave from './Sections/OneWeave';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -129,6 +130,7 @@ function App() {
             likedItems={likedItems}
             setLikedItems={setLikedItems}
           />
+          <OneWeave bagItems={bagItems} setBagItems={setBagItems} />
           <Footer />
         </section>
       </div>

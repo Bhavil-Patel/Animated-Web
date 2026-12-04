@@ -5,6 +5,7 @@ import { LOOKS_DATA } from "../data/looksData";
 import { RAIL_ITEMS } from "../data/railData";
 import { REELS as SILK_REELS } from "../Sections/SilkInMotion";
 import { BRIDAL_ITEMS } from "../Sections/BridalCollection";
+import { WEAVE_DISCOUNT_RATE, WEAVE_SILKS } from "../data/oneWeaveData";
 
 const formatINR = (amount) => `₹${Number(amount).toLocaleString("en-IN")}`;
 
@@ -74,6 +75,26 @@ function resolveBagEntry(key) {
                 category: bridalItem.category || "THE BRIDAL COLLECTION",
                 price: bridalItem.price,
                 image: bridalItem.image,
+            };
+        }
+    }
+
+    // 3.7 OneWeave 3-silk custom weave (e.g. "weave:id1+id2+id3")
+    if (key.startsWith("weave:")) {
+        const silkIds = key.slice(6).split("+").filter(Boolean);
+        const silks = silkIds
+            .map((id) => WEAVE_SILKS.find((s) => s.id === id))
+            .filter(Boolean);
+        if (silks.length > 0) {
+            const rawSum = silks.reduce((sum, s) => sum + s.price, 0);
+            const discounted = Math.round(rawSum * (1 - WEAVE_DISCOUNT_RATE));
+            return {
+                key,
+                name: silks.map((s) => s.name).join(" • "),
+                category: "THREE SILKS · ONE WEAVE (10% OFF)",
+                price: discounted,
+                image: null,
+                weaveColors: silks.map((s) => s.palette.base),
             };
         }
     }
@@ -160,6 +181,16 @@ function CartModal({ isOpen, onClose, bagItems = {}, onRemoveItem }) {
                                             alt={item.name}
                                             className="h-14 w-11 rounded-xl object-cover object-top"
                                         />
+                                    ) : item.weaveColors ? (
+                                        <div className="flex h-14 w-11 shrink-0 flex-col overflow-hidden rounded-xl border border-[#1f1a17]/10">
+                                            {item.weaveColors.map((color, idx) => (
+                                                <span
+                                                    key={idx}
+                                                    className="flex-1 w-full"
+                                                    style={{ backgroundColor: color }}
+                                                />
+                                            ))}
+                                        </div>
                                     ) : (
                                         <div className="flex h-14 w-11 items-center justify-center rounded-xl bg-[#f3e9df] text-[#a81c36]">
                                             <ShoppingBag className="h-4 w-4" />
