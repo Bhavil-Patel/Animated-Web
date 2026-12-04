@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import './App.css';
 import Navbar from './Components/Navbar';
 import CartModal from './Components/CartModal';
+import Footer from './Components/Footer';
 import Home from './Pages/Home';
 import SixMoods from './Sections/SixMoods';
 import TryTheLook from './Sections/TryTheLook';
@@ -128,6 +129,7 @@ function App() {
             likedItems={likedItems}
             setLikedItems={setLikedItems}
           />
+          <Footer />
         </section>
       </div>
       <CartModal
