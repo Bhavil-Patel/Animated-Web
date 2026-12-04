@@ -3,6 +3,7 @@ import { ShoppingBag, X } from "lucide-react";
 import { WORN_IN_LIGHT_ITEMS } from "../data/wornInLightData";
 import { LOOKS_DATA } from "../data/looksData";
 import { RAIL_ITEMS } from "../data/railData";
+import { REELS as SILK_REELS } from "../Sections/SilkInMotion";
 
 const formatINR = (amount) => `₹${Number(amount).toLocaleString("en-IN")}`;
 
@@ -44,6 +45,21 @@ function resolveBagEntry(key) {
             price: null,
             image: null,
         };
+    }
+
+    // 3.5 Silk in Motion reels (e.g. "reel:reel-01")
+    if (key.startsWith("reel:")) {
+        const reelId = key.slice(5);
+        const reel = SILK_REELS.find((r) => r.id === reelId);
+        if (reel) {
+            return {
+                key,
+                name: reel.title,
+                category: reel.category || "SILK IN MOTION",
+                price: reel.priceValue,
+                image: null,
+            };
+        }
     }
 
     // 4. Try the Look pieces (e.g. "greenSaree:saree")

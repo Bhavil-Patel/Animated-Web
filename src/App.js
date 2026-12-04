@@ -11,6 +11,7 @@ import PickASilk from './Sections/PickASilk';
 import Rail from './Sections/Rail';
 import WornInLight from './Sections/WornInLight';
 import Drape from './Sections/Drape';
+import SilkInMotion from './Sections/SilkInMotion';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -114,6 +115,12 @@ function App() {
             onOpenCart={() => setCartOpen(true)}
           />
           <Drape />
+          <SilkInMotion
+            bagItems={bagItems}
+            setBagItems={setBagItems}
+            likedItems={likedItems}
+            setLikedItems={setLikedItems}
+          />
         </section>
       </div>
       <CartModal
