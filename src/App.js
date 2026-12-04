@@ -10,6 +10,7 @@ import TryTheLook from './Sections/TryTheLook';
 import PickASilk from './Sections/PickASilk';
 import Rail from './Sections/Rail';
 import WornInLight from './Sections/WornInLight';
+import Drape from './Sections/Drape';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -112,6 +113,7 @@ function App() {
             setBagItems={setBagItems}
             onOpenCart={() => setCartOpen(true)}
           />
+          <Drape />
         </section>
       </div>
       <CartModal
