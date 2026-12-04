@@ -61,6 +61,19 @@
   }
 }
 
+@keyframes bgRackBlurOut {
+  from {
+    opacity: 0.45;
+    filter: blur(4.5px);
+    transform: scale(0.94) translateY(0);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+    transform: scale(1) translateY(-32px);
+  }
+}
+
 @keyframes carouselFocusIn {
   from {
     opacity: 0;
@@ -73,20 +86,20 @@
 }
 
 @keyframes carouselFocusOut {
-  from {
+  0% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
-  to {
-    opacity: 0;
-    transform: translateY(14px) scale(0.94);
+  100% {
+    opacity: 1;
+    transform: translate3d(var(--exit-x, 0px), var(--exit-y, 0px), 0) scale(var(--exit-scale, 1));
   }
 }
 
 @keyframes carouselSlideNext {
   from {
-    opacity: 0;
-    transform: translateX(46px) scale(0.95);
+    opacity: 0.25;
+    transform: translateX(140px) scale(0.88);
   }
   to {
     opacity: 1;
@@ -96,8 +109,19 @@
 
 @keyframes carouselSlidePrev {
   from {
-    opacity: 0;
-    transform: translateX(-46px) scale(0.95);
+    opacity: 0.25;
+    transform: translateX(-140px) scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes carouselFromOrigin {
+  from {
+    opacity: 0.35;
+    transform: translateX(var(--enter-x, 0px)) scale(0.86);
   }
   to {
     opacity: 1;
@@ -115,22 +139,32 @@
   animation: bgRackBlurIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+.animate-bg-rack-blur-out {
+  will-change: transform, opacity, filter;
+  animation: bgRackBlurOut 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 .animate-carousel-focus {
   will-change: transform, opacity;
   animation: carouselFocusIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-carousel-exit {
-  will-change: transform, opacity;
-  animation: carouselFocusOut 0.26s cubic-bezier(0.4, 0, 1, 1) both;
+  will-change: transform;
+  animation: carouselFocusOut 0.55s cubic-bezier(0.25, 1, 0.5, 1) both;
 }
 
 .animate-carousel-next {
   will-change: transform, opacity;
-  animation: carouselSlideNext 0.52s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: carouselSlideNext 0.56s cubic-bezier(0.25, 1, 0.5, 1) both;
 }
 
 .animate-carousel-prev {
   will-change: transform, opacity;
-  animation: carouselSlidePrev 0.52s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: carouselSlidePrev 0.56s cubic-bezier(0.25, 1, 0.5, 1) both;
+}
+
+.animate-carousel-origin {
+  will-change: transform, opacity;
+  animation: carouselFromOrigin 0.58s cubic-bezier(0.25, 1, 0.5, 1) both;
 }
