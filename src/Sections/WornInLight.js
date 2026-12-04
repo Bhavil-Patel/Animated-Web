@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Info, Plus } from "lucide-react";
+import { ArrowRight, Check, Info, Plus } from "lucide-react";
 import WornInLightViewCard from "../Components/WornInLightViewCard";
 import CurvedMarqueeRibbon from "../Components/CurvedMarqueeRibbon";
 import CartModal from "../Components/CartModal";
@@ -33,7 +33,6 @@ function WornInLight({ bagItems: externalBagItems, setBagItems: externalSetBagIt
     const currentRotRef = useRef(-6 * STEP); // Start centered on card 07 (index 6)
 
     const [internalBagItems, setInternalBagItems] = useState({});
-    const [activeSlot, setActiveSlot] = useState(6);
     const [inspectItem, setInspectItem] = useState(null);
     const [cartOpen, setCartOpen] = useState(false);
 
@@ -53,11 +52,6 @@ function WornInLight({ bagItems: externalBagItems, setBagItems: externalSetBagIt
     const openDetails = (item, e) => {
         if (e) e.stopPropagation();
         setInspectItem(item);
-    };
-
-    const rotateByStep = (dir) => {
-        const currentNearest = Math.round(currentRotRef.current / STEP) * STEP;
-        snapTargetRef.current = currentNearest + dir * STEP;
     };
 
     useEffect(() => {
@@ -125,7 +119,6 @@ function WornInLight({ bagItems: externalBagItems, setBagItems: externalSetBagIt
 
             if (bestSlot !== lastReportedSlot) {
                 lastReportedSlot = bestSlot;
-                setActiveSlot(bestSlot);
             }
         };
 
