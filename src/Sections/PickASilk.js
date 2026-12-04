@@ -82,6 +82,7 @@ function PickASilk({ bagItems: externalBagItems, setBagItems: externalSetBagItem
     const modelRefs = useRef([]);
     const glareRefs = useRef([]);
     const hoveredCardIdxRef = useRef(null);
+    const isHoveredRef = useRef(false);
     const offsetRef = useRef(0);
     const velocityRef = useRef(0);
     const isDraggingRef = useRef(false);
@@ -128,17 +129,21 @@ function PickASilk({ bagItems: externalBagItems, setBagItems: externalSetBagItem
             }
         };
 
+        const autoScrollSpeedDegPerSec = 1.2;
+
         const tick = (now) => {
             const dt = Math.min((now - lastTime) / 1000, 0.05);
             lastTime = now;
 
-            // Only drag momentum moves the carousel now (no auto drift)
             if (!isDraggingRef.current) {
                 if (Math.abs(velocityRef.current) > 0.05) {
                     offsetRef.current += velocityRef.current * dt;
                     velocityRef.current *= Math.pow(0.08, dt);
                 } else {
                     velocityRef.current = 0;
+                    if (!isHoveredRef.current && hoveredCardIdxRef.current === null) {
+                        offsetRef.current -= autoScrollSpeedDegPerSec * dt;
+                    }
                 }
             }
 
@@ -272,6 +277,12 @@ function PickASilk({ bagItems: externalBagItems, setBagItems: externalSetBagItem
 
             <div
                 ref={stageRef}
+                onMouseEnter={() => {
+                    isHoveredRef.current = true;
+                }}
+                onMouseLeave={() => {
+                    isHoveredRef.current = false;
+                }}
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
