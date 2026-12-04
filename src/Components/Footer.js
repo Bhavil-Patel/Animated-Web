@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ArrowUp, Check, X } from "lucide-react";
 
 const SHOP_LINKS = [
@@ -76,6 +76,13 @@ function Footer() {
     const [subscribed, setSubscribed] = useState(false);
     const [emailError, setEmailError] = useState("");
     const [activeModalKey, setActiveModalKey] = useState(null);
+    const scrollCancelRef = useRef(null);
+
+    useEffect(() => {
+        return () => {
+            scrollCancelRef.current?.();
+        };
+    }, []);
 
     useEffect(() => {
         if (!activeModalKey) return;
@@ -86,20 +93,79 @@ function Footer() {
         return () => window.removeEventListener("keydown", onKeyDown);
     }, [activeModalKey]);
 
+    const smoothScrollToY = (targetY) => {
+        scrollCancelRef.current?.();
+
+        const startY = window.scrollY || window.pageYOffset || 0;
+        const delta = targetY - startY;
+        if (Math.abs(delta) < 1) return;
+
+        if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+            window.scrollTo(0, targetY);
+            return;
+        }
+
+        // Scale duration by distance so long pages glide gracefully without feeling rushed
+        const duration = Math.min(2200, Math.max(900, Math.abs(delta) * 0.24));
+        const startTime = performance.now();
+        let rafId = 0;
+
+        // Smooth quintic ease-in-out for a soft start and feather-light arrival at the top
+        const easeInOutQuint = (t) =>
+            t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
+
+        const cancel = () => {
+            if (rafId) cancelAnimationFrame(rafId);
+            window.removeEventListener("wheel", cancel);
+            window.removeEventListener("touchstart", cancel);
+            window.removeEventListener("keydown", onKeyInterrupt);
+            if (scrollCancelRef.current === cancel) {
+                scrollCancelRef.current = null;
+            }
+        };
+
+        const onKeyInterrupt = (e) => {
+            if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(e.key)) {
+                cancel();
+            }
+        };
+
+        window.addEventListener("wheel", cancel, { passive: true });
+        window.addEventListener("touchstart", cancel, { passive: true });
+        window.addEventListener("keydown", onKeyInterrupt);
+        scrollCancelRef.current = cancel;
+
+        const step = (now) => {
+            const elapsed = now - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            const eased = easeInOutQuint(progress);
+            window.scrollTo(0, startY + delta * eased);
+
+            if (progress < 1) {
+                rafId = requestAnimationFrame(step);
+            } else {
+                cancel();
+            }
+        };
+
+        rafId = requestAnimationFrame(step);
+    };
+
     const scrollToSection = (e, href) => {
         e.preventDefault();
         if (href === "#home") {
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            smoothScrollToY(0);
             return;
         }
         const target = document.querySelector(href);
         if (target) {
-            target.scrollIntoView({ behavior: "smooth", block: "start" });
+            const top = target.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0);
+            smoothScrollToY(top);
         }
     };
 
     const scrollToTop = () => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        smoothScrollToY(0);
     };
 
     const handleSubscribe = (e) => {
