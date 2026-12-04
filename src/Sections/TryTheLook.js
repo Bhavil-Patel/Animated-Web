@@ -95,6 +95,8 @@ function TryTheLook({ bagItems: externalBagItems, setBagItems: externalSetBagIte
         let downCard = null;
         let dragging = false;
         let moved = 0;
+        let startX = 0;
+        let startY = 0;
         let lastX = 0;
         let lastT = 0;
         let idle = 0;
@@ -107,8 +109,38 @@ function TryTheLook({ bagItems: externalBagItems, setBagItems: externalSetBagIte
         fit();
         window.addEventListener("resize", fit);
 
+        const findCardFromEvent = (e) => {
+            const direct = e.target && e.target.closest && e.target.closest("[data-card]");
+            if (direct) return direct;
+
+            const { clientX, clientY } = e;
+            let bestEl = null;
+            let bestCardDist = Infinity;
+            for (let i = 0; i < N; i++) {
+                const el = cardRefs.current[i];
+                if (!el) continue;
+                const a = norm(i * STEP + rot);
+                const d = a > 180 ? 360 - a : a;
+                if (d >= 85) continue;
+                const rect = el.getBoundingClientRect();
+                if (
+                    clientX >= rect.left &&
+                    clientX <= rect.right &&
+                    clientY >= rect.top &&
+                    clientY <= rect.bottom
+                ) {
+                    if (d < bestCardDist) {
+                        bestCardDist = d;
+                        bestEl = el;
+                    }
+                }
+            }
+            return bestEl;
+        };
+
         const render = () => {
-            ring.style.transform = `scale(${scale}) translateZ(${-RADIUS}px) rotateX(${TILT}deg) rotateY(${rot}deg)`;
+            // Keep ringRef face-on in Y so Chrome 3D hit-testing never drops children at rot = ±90° mod 180°
+            ring.style.transform = `scale(${scale}) translateZ(${-RADIUS}px) rotateX(${TILT}deg)`;
             let bestCard = 0;
             let bestDist = Infinity;
 
@@ -122,6 +154,7 @@ function TryTheLook({ bagItems: externalBagItems, setBagItems: externalSetBagIte
                 const f = 1 - d / 180;
                 const el = cardRefs.current[i];
                 if (!el) continue;
+                el.style.transform = `rotateY(${i * STEP + rot}deg) translateZ(${RADIUS}px)`;
                 el.style.opacity = (0.4 + 0.6 * f).toFixed(3);
                 el.style.filter = `brightness(${(0.6 + 0.4 * f).toFixed(3)})`;
             }
@@ -166,16 +199,21 @@ function TryTheLook({ bagItems: externalBagItems, setBagItems: externalSetBagIte
         tick();
 
         const onDown = (e) => {
+            if (e.pointerType === "mouse" && e.button !== 0) return;
             dragging = true;
             snapTo = null;
             snapLookIdx = null;
-            downCard = e.target.closest && e.target.closest("[data-card]");
+            downCard = findCardFromEvent(e);
             vel = 0;
             idle = 0;
             moved = 0;
+            startX = e.clientX;
+            startY = e.clientY;
             lastX = e.clientX;
             lastT = performance.now();
-            stage.setPointerCapture(e.pointerId);
+            try {
+                stage.setPointerCapture(e.pointerId);
+            } catch (_) {}
             stage.style.cursor = "grabbing";
         };
 
@@ -184,10 +222,12 @@ function TryTheLook({ bagItems: externalBagItems, setBagItems: externalSetBagIte
             const now = performance.now();
             const dt = Math.max(now - lastT, 1);
             const dx = e.clientX - lastX;
-            const dRot = dx * 0.35;
-            rot += dRot;
-            moved += Math.abs(dx);
-            vel = vel * 0.6 + ((dRot / dt) * 16) * 0.4;
+            moved = Math.max(moved, Math.hypot(e.clientX - startX, e.clientY - startY));
+            if (moved > 5) {
+                const dRot = dx * 0.35;
+                rot += dRot;
+                vel = vel * 0.6 + ((dRot / dt) * 16) * 0.4;
+            }
             lastX = e.clientX;
             lastT = now;
             idle = 0;
@@ -197,16 +237,18 @@ function TryTheLook({ bagItems: externalBagItems, setBagItems: externalSetBagIte
             if (!dragging) return;
             dragging = false;
             stage.style.cursor = "grab";
-            if (moved < 6) {
-                const card = downCard || (e.target.closest && e.target.closest("[data-card]"));
+            if (moved < 8) {
+                const card = downCard || findCardFromEvent(e);
                 if (card) {
                     const i = Number(card.getAttribute("data-card"));
                     const a = norm(i * STEP + rot);
                     const d = a > 180 ? 360 - a : a;
                     const lookIdx = i % LOOKS_DATA.length;
+                    const isActiveFrontCard =
+                        d < 90 && (lookIdx === lastFrontLookIdxRef.current || d < STEP * 0.5);
 
-                    // If the tapped card is already centered in front, open Inspect Mode
-                    if (d < STEP * 0.45) {
+                    // Open Inspect Mode whenever the active front card is clicked
+                    if (isActiveFrontCard) {
                         openInspect(lookIdx);
                     } else {
                         let target = -i * STEP;
@@ -227,12 +269,25 @@ function TryTheLook({ bagItems: externalBagItems, setBagItems: externalSetBagIte
             downCard = null;
         };
 
+        const onCancel = () => {
+            if (!dragging) return;
+            dragging = false;
+            stage.style.cursor = "grab";
+            if (Math.abs(vel) < 0.5) {
+                snapTo = nearestSnap(rot);
+                vel = 0;
+            }
+            downCard = null;
+        };
+
         const onWheel = (e) => {
-            if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+            const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+            if (delta === 0) return;
             e.preventDefault();
             snapTo = null;
+            snapLookIdx = null;
             idle = 0;
-            vel += e.deltaX * 0.02;
+            vel -= delta * 0.02;
         };
 
         const onKey = (e) => {
@@ -257,7 +312,7 @@ function TryTheLook({ bagItems: externalBagItems, setBagItems: externalSetBagIte
         stage.addEventListener("pointerdown", onDown);
         stage.addEventListener("pointermove", onMove);
         stage.addEventListener("pointerup", onUp);
-        stage.addEventListener("pointercancel", onUp);
+        stage.addEventListener("pointercancel", onCancel);
         stage.addEventListener("wheel", onWheel, { passive: false });
         stage.addEventListener("keydown", onKey);
 
@@ -269,7 +324,7 @@ function TryTheLook({ bagItems: externalBagItems, setBagItems: externalSetBagIte
             stage.removeEventListener("pointerdown", onDown);
             stage.removeEventListener("pointermove", onMove);
             stage.removeEventListener("pointerup", onUp);
-            stage.removeEventListener("pointercancel", onUp);
+            stage.removeEventListener("pointercancel", onCancel);
             stage.removeEventListener("wheel", onWheel);
             stage.removeEventListener("keydown", onKey);
         };
@@ -351,8 +406,8 @@ function TryTheLook({ bagItems: externalBagItems, setBagItems: externalSetBagIte
                                                     ref={(el) => (cardRefs.current[i] = el)}
                                                     className={`group absolute inset-0 cursor-pointer overflow-hidden rounded-2xl bg-[#f1ebe1] transition-shadow ${isFront ? "ring-2 ring-[#6b1230]/70" : ""}`}
                                                     style={{
-                                                        transform: `rotateY(${i * STEP}deg) translateZ(${RADIUS}px)`,
                                                         backfaceVisibility: "hidden",
+                                                        willChange: "transform",
                                                     }}
                                                 >
                                                     <img
