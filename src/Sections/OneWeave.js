@@ -424,6 +424,7 @@ function OneWeave({ bagItems: externalBagItems, setBagItems: externalSetBagItems
         targetReveal: [0, 0, 0],
         opacity: [0, 0, 0],
         weaveMix: 0,
+        weaveActiveUntil: 0,
         lastTs: 0,
         reducedMotion: false,
     });
@@ -511,7 +512,10 @@ function OneWeave({ bagItems: externalBagItems, setBagItems: externalSetBagItems
                 state.targetReveal[i] = 0;
             }
         }
-        state.slots = [...slots];
+            if (!slots.every(Boolean)) {
+                state.weaveActiveUntil = 0;
+            }
+            state.slots = [...slots];
     }, [slots]);
 
     useEffect(() => {
@@ -636,7 +640,8 @@ function OneWeave({ bagItems: externalBagItems, setBagItems: externalSetBagItems
                 state.reveal[0] > 0.72 &&
                 state.reveal[1] > 0.72 &&
                 state.reveal[2] > 0.72;
-            const targetWeave = allNearlyUnfurled ? 1 : 0;
+            const isWeaveTriggered = nowMs < state.weaveActiveUntil;
+            const targetWeave = allNearlyUnfurled && isWeaveTriggered ? 1 : 0;
 
             if (state.reducedMotion) {
                 state.weaveMix = targetWeave;
@@ -963,6 +968,8 @@ function OneWeave({ bagItems: externalBagItems, setBagItems: externalSetBagItems
 
     const handleToggleWeaveBag = () => {
         if (!weaveBagKey) return;
+        const nextInBag = !isWeaveInBag;
+        animStateRef.current.weaveActiveUntil = nextInBag ? performance.now() + 5000 : 0;
         setBagItems((prev) => ({
             ...prev,
             [weaveBagKey]: !prev[weaveBagKey],
