@@ -47,13 +47,6 @@ const RIGHT_COLUMN_IMAGES = [
     { src: lookRed, alt: "Crimson heritage saree" },
 ];
 
-const TICKER_ITEMS = [
-    { tag: "THE RACK", text: "Browse the full rail of silks" },
-    { tag: "BRIDAL", text: "Heirloom bridal silks for the day that matters" },
-    { tag: "THE LOOKS", text: "Handwoven in Kanchipuram & Banaras" },
-    { tag: "WORN IN LIGHT", text: "Ten silks, ten muses" },
-];
-
 function VerticalColumn({ items, direction = "up", onCardClick }) {
     return (
         <div
