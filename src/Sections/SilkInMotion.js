@@ -199,6 +199,7 @@ function SilkInMotion({
     const modalVideoRef = useRef(null);
     const positionRef = useRef(0);
     const isDraggingRef = useRef(false);
+    const isHoveredRef = useRef(false);
     const dragLastXRef = useRef(0);
     const didDragRef = useRef(false);
 
@@ -212,7 +213,7 @@ function SilkInMotion({
             const dt = Math.min((now - lastTime) / 1000, 0.05);
             lastTime = now;
 
-            if (!isDraggingRef.current) {
+            if (!isDraggingRef.current && !isHoveredRef.current) {
                 positionRef.current = (positionRef.current + speedCardsPerSec * dt) % REELS.length;
             }
 
@@ -364,6 +365,12 @@ function SilkInMotion({
 
             {/* Continuous 3D Perspective Reels Carousel */}
             <div
+                onMouseEnter={() => {
+                    isHoveredRef.current = true;
+                }}
+                onMouseLeave={() => {
+                    isHoveredRef.current = false;
+                }}
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
