@@ -248,7 +248,7 @@ function WornInLight({ bagItems: externalBagItems, setBagItems: externalSetBagIt
     }, []);
 
     const scrollToRack = () => {
-        const rackEl = document.getElementById("rack");
+        const rackEl = document.getElementById("rail");
         if (rackEl) {
             rackEl.scrollIntoView({ behavior: "smooth" });
         }
@@ -397,7 +397,7 @@ function WornInLight({ bagItems: externalBagItems, setBagItems: externalSetBagIt
                     onClick={() => (onOpenCart ? onOpenCart() : setCartOpen(true))}
                     className="inline-flex items-center gap-2.5 rounded-full bg-[#a81c36] px-5 py-2.5 text-xs font-semibold tracking-wide text-white shadow-[0_10px_24px_rgba(168,28,54,0.28)] transition hover:bg-[#8f162d]"
                 >
-                    <span>View cart · {totalBagCount}</span>
+                    <span>View cart ·</span>
                     <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/20 text-[10px] font-bold">
                         {totalBagCount}
                     </span>
@@ -408,7 +408,7 @@ function WornInLight({ bagItems: externalBagItems, setBagItems: externalSetBagIt
                     onClick={scrollToRack}
                     className="inline-flex items-center gap-2.5 rounded-full border border-[#1f1a17]/10 bg-white px-5 py-2.5 text-xs font-semibold tracking-wide text-[#1f1a17] shadow-sm transition hover:border-[#8f1d41]/30 hover:bg-[#faf4ec]"
                 >
-                    <span>Shop the Rack</span>
+                    <span>Shop the rail</span>
                     <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#a81c36] text-white">
                         <ArrowRight className="h-3 w-3" />
                     </span>

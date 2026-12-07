@@ -1,14 +1,31 @@
 import { Heart } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import NoolamLogo from "./NoolamLogo";
 
 const LINKS = [
-  { label: "Home", href: "#home" },
+  { label: "Home", href: "#hero" },
+  { label: "The Mood", href: "#mood" },
   { label: "Try the Look", href: "#tryTheLook" },
   { label: "Pick a Silk", href: "#pickASilk" },
-  { label: "The Rack", href: "#rack" },
-  { label: "The Mood", href: "#mood" },
-  { label: "Bridal", href: "#bridal" },
-  { label: "The World", href: "#world" },
+  { label: "The Rail", href: "#rail" },
+  { label: "Worn in Light", href: "#wornInLight" },
+  { label: "Silk in Motion", href: "#silkInMotion" },
+  { label: "Bridal", href: "#bridalCollection" },
+  { label: "One Weave", href: "#oneWeave" },
+];
+
+const SCROLL_SECTION_IDS = [
+  "hero",
+  "mood",
+  "tryTheLook",
+  "pickASilk",
+  "rail",
+  "wornInLight",
+  "feelTheDrape",
+  "silkInMotion",
+  "bridalCollection",
+  "oneWeave",
+  "store",
 ];
 
 function BagIcon() {
@@ -20,15 +37,86 @@ function BagIcon() {
   );
 }
 
-export default function DummyNavbar({ hidden = false, bagCount = 0, likeCount = 0, onOpenCart }) {
-  const [active, setActive] = useState(() => window.location.hash || "#home");
+export default function DummyNavbar({ hidden = false, bagCount = 0, likeCount = 0, onOpenCart, onOpenLikes }) {
+  const [active, setActive] = useState(() => window.location.hash || "#hero");
   const [open, setOpen] = useState(false);
+  const manualScrollUntilRef = useRef(0);
+
+  const handleNavClick = useCallback((e, href) => {
+    e.preventDefault();
+    setActive(href);
+    setOpen(false);
+    manualScrollUntilRef.current = Date.now() + 900;
+
+    if (window.location.hash !== href) {
+      window.history.replaceState(null, "", href);
+    }
+
+    if (href === "#hero") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    const id = href.replace(/^#/, "");
+    const target = document.getElementById(id);
+    if (target) {
+      const top = target.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0);
+      window.scrollTo({ top, behavior: "smooth" });
+    }
+  }, []);
 
   // Keep the active link in sync with the URL hash (back/forward, manual edits)
   useEffect(() => {
-    const onHash = () => setActive(window.location.hash || "#home");
+    const onHash = () => setActive(window.location.hash || "#hero");
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  // Update active link and URL hash based on the section currently in view
+  useEffect(() => {
+    let rafId = 0;
+
+    const updateActiveSection = () => {
+      rafId = 0;
+      if (Date.now() < manualScrollUntilRef.current) return;
+
+      const scrollY = window.scrollY || window.pageYOffset || 0;
+      const atBottom = window.innerHeight + scrollY >= document.documentElement.scrollHeight - 40;
+
+      let nextHash = "#hero";
+      if (atBottom && document.getElementById("store")) {
+        nextHash = "#store";
+      } else if (scrollY >= 80) {
+        const triggerY = window.innerHeight * 0.4;
+        for (let i = SCROLL_SECTION_IDS.length - 1; i >= 0; i--) {
+          const id = SCROLL_SECTION_IDS[i];
+          const el = document.getElementById(id);
+          if (!el) continue;
+          if (el.getBoundingClientRect().top <= triggerY) {
+            nextHash = `#${id}`;
+            break;
+          }
+        }
+      }
+
+      setActive((prev) => (prev === nextHash ? prev : nextHash));
+      if (window.location.hash !== nextHash) {
+        window.history.replaceState(null, "", nextHash);
+      }
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(updateActiveSection);
+      }
+    };
+
+    updateActiveSection();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, []);
 
   // Close mobile menu when navbar hides
@@ -44,25 +132,27 @@ export default function DummyNavbar({ hidden = false, bagCount = 0, likeCount = 
     >
       <nav
         aria-label="Main"
-        className="mx-auto flex max-w-6xl items-center justify-between rounded-full bg-[#6b1230] px-4 py-2 text-white shadow-xl shadow-black/30 ring-1 ring-white/10 sm:px-6"
+        className="mx-auto flex max-w-7xl items-center justify-between rounded-full bg-[#6b1230] px-4 py-2 text-white shadow-xl shadow-black/30 ring-1 ring-white/10 sm:px-6"
       >
         {/* Logo */}
-        <a href="#home" className="flex flex-col items-center leading-none">
-          <span className="text-lg font-semibold tracking-[0.2em]">LOGO</span>
-          <span className="mt-0.5 text-[8px] tracking-[0.25em] text-amber-200/80">
-            TAGLINE HERE
-          </span>
+        <a
+          href="#hero"
+          onClick={(e) => handleNavClick(e, "#hero")}
+          aria-label="NOOLAM — Back to top"
+          className="flex shrink-0 items-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+        >
+          <NoolamLogo />
         </a>
 
         {/* Desktop links */}
-        <ul className="hidden items-center gap-1 lg:flex">
+        <ul className="hidden items-center gap-0.5 lg:flex xl:gap-1">
           {LINKS.map(({ label, href }) => (
             <li key={href}>
               <a
                 href={href}
-                onClick={() => setActive(href)}
+                onClick={(e) => handleNavClick(e, href)}
                 aria-current={active === href ? "page" : undefined}
-                className={`block rounded-full px-4 py-2 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${
+                className={`block whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 xl:px-3.5 xl:py-2 xl:text-sm ${
                   active === href
                     ? "bg-amber-300 text-[#4a0d22]"
                     : "text-white/90 hover:bg-white/10"
@@ -75,9 +165,10 @@ export default function DummyNavbar({ hidden = false, bagCount = 0, likeCount = 
         </ul>
 
         {/* Right side */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <button
             type="button"
+            onClick={onOpenLikes}
             aria-label={likeCount > 0 ? `Wishlist (${likeCount} items)` : "Wishlist"}
             className="relative rounded-full p-2 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
           >
@@ -103,6 +194,7 @@ export default function DummyNavbar({ hidden = false, bagCount = 0, likeCount = 
           </button>
           <a
             href="#store"
+            onClick={(e) => handleNavClick(e, "#store")}
             className="hidden rounded-full bg-white px-5 py-2 text-sm font-semibold text-[#6b1230] transition-colors hover:bg-amber-100 sm:inline-block"
           >
             Visit the Store
@@ -131,10 +223,7 @@ export default function DummyNavbar({ hidden = false, bagCount = 0, likeCount = 
               <li key={href}>
                 <a
                   href={href}
-                  onClick={() => {
-                    setActive(href);
-                    setOpen(false);
-                  }}
+                  onClick={(e) => handleNavClick(e, href)}
                   className={`block w-full rounded-full px-4 py-2.5 text-left text-sm font-medium ${
                     active === href ? "bg-amber-300 text-[#4a0d22]" : "hover:bg-white/10"
                   }`}
@@ -144,7 +233,11 @@ export default function DummyNavbar({ hidden = false, bagCount = 0, likeCount = 
               </li>
             ))}
             <li className="mt-2 sm:hidden">
-              <a href="#store" className="block rounded-full bg-white px-4 py-2.5 text-center text-sm font-semibold text-[#6b1230]">
+              <a
+                href="#store"
+                onClick={(e) => handleNavClick(e, "#store")}
+                className="block rounded-full bg-white px-4 py-2.5 text-center text-sm font-semibold text-[#6b1230]"
+              >
                 Visit the Store
               </a>
             </li>

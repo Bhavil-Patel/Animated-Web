@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import './App.css';
 import Navbar from './Components/Navbar';
 import CartModal from './Components/CartModal';
+import LikedModal from './Components/LikedModal';
 import Footer from './Components/Footer';
 import Home from './Pages/Home';
 import SixMoods from './Sections/SixMoods';
@@ -24,6 +25,7 @@ function App() {
   const [bagItems, setBagItems] = useState({});
   const [likedItems, setLikedItems] = useState({});
   const [cartOpen, setCartOpen] = useState(false);
+  const [likesOpen, setLikesOpen] = useState(false);
   const sectionRef = useRef(null);
   const headerRef = useRef(null);
   const cardsRef = useRef([]);
@@ -96,6 +98,7 @@ function App() {
           bagCount={bagCount}
           likeCount={likeCount}
           onOpenCart={() => setCartOpen(true)}
+          onOpenLikes={() => setLikesOpen(true)}
         />
         <Home onCurtainDisappear={setCurtainDisappeared} />
         <section
@@ -139,6 +142,24 @@ function App() {
         onClose={() => setCartOpen(false)}
         bagItems={bagItems}
         onRemoveItem={(key) =>
+          setBagItems((prev) => ({
+            ...prev,
+            [key]: !prev[key],
+          }))
+        }
+      />
+      <LikedModal
+        isOpen={likesOpen}
+        onClose={() => setLikesOpen(false)}
+        likedItems={likedItems}
+        bagItems={bagItems}
+        onRemoveItem={(key) =>
+          setLikedItems((prev) => ({
+            ...prev,
+            [key]: !prev[key],
+          }))
+        }
+        onToggleBag={(key) =>
           setBagItems((prev) => ({
             ...prev,
             [key]: !prev[key],

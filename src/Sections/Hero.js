@@ -45,8 +45,19 @@ function Hero({
     ladyMaroonSeatedRef,
     scrollTextRefs,
 }) {
+    const scrollToSection = (id) => {
+        const target = document.getElementById(id);
+        if (!target) return;
+        const hash = `#${id}`;
+        if (window.location.hash !== hash) {
+            window.history.replaceState(null, "", hash);
+        }
+        const top = target.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0);
+        window.scrollTo({ top, behavior: "smooth" });
+    };
+
     return (
-        <section className="relative h-screen w-full overflow-hidden bg-black text-left">
+        <section id="hero" className="relative h-screen w-full overflow-hidden bg-black text-left">
             {/* Background image */}
             <div className="absolute inset-0 overflow-hidden">
                 <img
@@ -117,7 +128,11 @@ function Hero({
                     </p>
 
                     <div className="flex flex-wrap gap-3 mt-2">
-                        <button className="group rounded-full bg-red-600 px-5 py-2 text-white transition-all duration-300 hover:translate-y-0.5 hover:bg-red-700 active:scale-95">
+                        <button
+                            type="button"
+                            onClick={() => scrollToSection("tryTheLook")}
+                            className="group rounded-full bg-red-600 px-5 py-2 text-white transition-all duration-300 hover:translate-y-0.5 hover:bg-red-700 active:scale-95"
+                        >
                             <span className="flex items-center gap-2">
                                 Try The Look
                                 <span className="transition-transform duration-300 group-hover:translate-x-1">
@@ -126,7 +141,11 @@ function Hero({
                             </span>
                         </button>
 
-                        <button className="group rounded-full bg-slate-200 px-5 py-2 text-gray-900 transition-all duration-300 hover:translate-y-0.5 hover:bg-white active:scale-95">
+                        <button
+                            type="button"
+                            onClick={() => scrollToSection("rail")}
+                            className="group rounded-full bg-slate-200 px-5 py-2 text-gray-900 transition-all duration-300 hover:translate-y-0.5 hover:bg-white active:scale-95"
+                        >
                             <span className="flex items-center gap-2">
                                 Browse the Rack
                                 <span className="transition-transform duration-300 group-hover:translate-x-1">

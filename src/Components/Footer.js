@@ -3,9 +3,9 @@ import { ArrowUp, Check, X } from "lucide-react";
 
 const SHOP_LINKS = [
     { label: "Silk sarees", href: "#pickASilk" },
-    { label: "Half sarees", href: "#rack" },
-    { label: "Full-sleeve blouses", href: "#rack" },
-    { label: "Half-sleeve blouses", href: "#rack" },
+    { label: "Half sarees", href: "#rail", railCategory: "half-sarees" },
+    { label: "Full-sleeve blouses", href: "#rail", railCategory: "full-sleeve-blouses" },
+    { label: "Half-sleeve blouses", href: "#rail", railCategory: "half-sleeve-blouses" },
 ];
 
 const EXPLORE_LINKS = [
@@ -151,9 +151,12 @@ function Footer() {
         rafId = requestAnimationFrame(step);
     };
 
-    const scrollToSection = (e, href) => {
+    const scrollToSection = (e, href, railCategory) => {
         e.preventDefault();
-        if (href === "#home") {
+        if (railCategory) {
+            window.dispatchEvent(new CustomEvent("rail:select-category", { detail: railCategory }));
+        }
+        if (href === "#home" || href === "#hero") {
             smoothScrollToY(0);
             return;
         }
@@ -183,7 +186,7 @@ function Footer() {
     const activeModal = activeModalKey ? SUPPORT_INFO[activeModalKey] : null;
 
     return (
-        <footer className="w-full bg-[#faf7f2] px-3 pb-4 pt-6 text-left sm:px-6 sm:pb-6 md:px-10 md:pb-8">
+        <footer id="store" className="w-full bg-[#faf7f2] px-3 pb-4 pt-6 text-left sm:px-6 sm:pb-6 md:px-10 md:pb-8">
             <div
                 className="relative mx-auto w-full overflow-hidden rounded-[26px] text-white shadow-[0_24px_64px_rgba(68,6,26,0.28)] sm:rounded-[34px]"
                 style={{
@@ -251,7 +254,7 @@ function Footer() {
                                     <li key={item.label}>
                                         <a
                                             href={item.href}
-                                            onClick={(e) => scrollToSection(e, item.href)}
+                                            onClick={(e) => scrollToSection(e, item.href, item.railCategory)}
                                             className="inline-block text-[13px] font-normal text-white/85 transition-colors duration-200 hover:text-[#f5b731]"
                                         >
                                             {item.label}
@@ -271,7 +274,7 @@ function Footer() {
                                     <li key={item.label}>
                                         <a
                                             href={item.href}
-                                            onClick={(e) => scrollToSection(e, item.href)}
+                                            onClick={(e) => scrollToSection(e, item.href, item.railCategory)}
                                             className="inline-block text-[13px] font-normal text-white/85 transition-colors duration-200 hover:text-[#f5b731]"
                                         >
                                             {item.label}

@@ -69,6 +69,16 @@ function Rail({
         }
     }, [activeCategory]);
 
+    useEffect(() => {
+        const onSelectCategory = (e) => {
+            if (e.detail) {
+                setActiveCategory(e.detail);
+            }
+        };
+        window.addEventListener("rail:select-category", onSelectCategory);
+        return () => window.removeEventListener("rail:select-category", onSelectCategory);
+    }, []);
+
     const getOffsetFromStageCenter = (targetEl, railScale = 1) => {
         if (!targetEl || !stageRef.current) return 0;
         const stageRect = stageRef.current.getBoundingClientRect();
@@ -274,7 +284,7 @@ function Rail({
 
     return (
         <section
-            id="rack"
+            id="rail"
             onClick={() => {
                 if (isCarouselOpen) closeCarousel();
             }}
@@ -575,19 +585,20 @@ function Rail({
 
                                         <button
                                             type="button"
-                                            onClick={() =>
+                                            onClick={() => {
+                                                const key = `rail:${activeItem.id}`;
                                                 setLikedItems((prev) => ({
                                                     ...prev,
-                                                    [activeItem.id]: !prev[activeItem.id],
-                                                }))
-                                            }
+                                                    [key]: !prev[key],
+                                                }));
+                                            }}
                                             aria-label="Save to wishlist"
-                                            className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition ${likedItems[activeItem.id]
+                                            className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition ${likedItems[`rail:${activeItem.id}`]
                                                 ? "border-[#8f1d41] bg-[#8f1d41]/10 text-[#8f1d41]"
                                                 : "border-[#1f1a17]/15 bg-white text-[#1f1a17]/70 hover:border-[#8f1d41]/40 hover:text-[#8f1d41]"
                                                 }`}
                                         >
-                                            <Heart className={`h-4 w-4 ${likedItems[activeItem.id] ? "fill-[#8f1d41]" : ""}`} />
+                                            <Heart className={`h-4 w-4 ${likedItems[`rail:${activeItem.id}`] ? "fill-[#8f1d41]" : ""}`} />
                                         </button>
                                     </div>
 
