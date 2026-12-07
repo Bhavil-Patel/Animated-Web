@@ -1,11 +1,9 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { ChevronRight } from "lucide-react";
-import heroImage from "../Assets/Images/Hero/Hero-Bg.png";
-import ladyGoldWalk from "../Assets/Images/Hero/Lady-Gold-Walk.jpg";
-import ladyMaroonWalk from "../Assets/Images/Hero/Lady-Maroon-Walk.jpg";
-import ladyGoldSeated from "../Assets/Images/Hero/Lady-Gold-Seated.jpg";
-import ladyMaroonSeated from "../Assets/Images/Hero/Lady-Maroon-Seated.jpg";
-import ChromaKeyImage from "../Components/ChromaKeyImage";
+import heroVideo from "../Assets/Images/Hero/Hero-video.mp4";
+
+const TOTAL_FRAMES = 75;
+const DECODER_WORKERS = 4;
 
 const HERO_SCROLL_TEXTS = [
     {
@@ -34,17 +32,286 @@ const HERO_SCROLL_TEXTS = [
     },
 ];
 
+function drawCoverFrame(canvas, frame) {
+    if (!canvas || !frame) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const srcW = frame.width || frame.videoWidth;
+    const srcH = frame.height || frame.videoHeight;
+    if (!srcW || !srcH || !canvas.width || !canvas.height) return;
+
+    const scale = Math.max(canvas.width / srcW, canvas.height / srcH);
+    const drawW = srcW * scale;
+    const drawH = srcH * scale;
+    const dx = (canvas.width - drawW) / 2;
+    const dy = (canvas.height - drawH) / 2;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(frame, dx, dy, drawW, drawH);
+}
+
+async function captureVideoFrame(video) {
+    if (typeof createImageBitmap === "function") {
+        const targetWidth = Math.min(video.videoWidth || 1280, 1280);
+        if (video.videoWidth > targetWidth) {
+            try {
+                const targetHeight = Math.round((video.videoHeight / video.videoWidth) * targetWidth);
+                return await createImageBitmap(video, {
+                    resizeWidth: targetWidth,
+                    resizeHeight: targetHeight,
+                    resizeQuality: "medium",
+                });
+            } catch {
+                // Fallback to full-size bitmap if resize options are unsupported
+            }
+        }
+        return createImageBitmap(video);
+    }
+    const offscreen = document.createElement("canvas");
+    offscreen.width = video.videoWidth;
+    offscreen.height = video.videoHeight;
+    const offCtx = offscreen.getContext("2d");
+    if (offCtx) {
+        offCtx.drawImage(video, 0, 0);
+    }
+    return offscreen;
+}
+
+function seekVideoTo(video, time) {
+    return new Promise((resolve) => {
+        if (Math.abs(video.currentTime - time) < 0.005) {
+            resolve();
+            return;
+        }
+        const onSeeked = () => {
+            video.removeEventListener("seeked", onSeeked);
+            resolve();
+        };
+        video.addEventListener("seeked", onSeeked);
+        video.currentTime = time;
+    });
+}
+
 function Hero({
-    imageRef,
+    videoScrubRef,
     contentRef,
     overlayRef,
-    scrollIndicatorRef,
-    ladyGoldWalkRef,
-    ladyMaroonWalkRef,
-    ladyGoldSeatedRef,
-    ladyMaroonSeatedRef,
     scrollTextRefs,
+    onLoadProgress,
+    onVideoReady,
 }) {
+    const canvasRef = useRef(null);
+    const framesRef = useRef([]);
+    const progressRef = useRef(0);
+    const onLoadProgressRef = useRef(onLoadProgress);
+    const onVideoReadyRef = useRef(onVideoReady);
+
+    onLoadProgressRef.current = onLoadProgress;
+    onVideoReadyRef.current = onVideoReady;
+
+    useEffect(() => {
+        let cancelled = false;
+        let objectUrl = null;
+        const canvas = canvasRef.current;
+        if (!canvas) return undefined;
+
+        const workers = [];
+
+        const renderProgress = (progress) => {
+            const clamped = Math.max(0, Math.min(1, progress));
+            progressRef.current = clamped;
+            const frames = framesRef.current;
+            if (!frames.length) return;
+
+            const targetIndex = Math.round(clamped * (TOTAL_FRAMES - 1));
+            let frame = frames[targetIndex];
+            if (!frame) {
+                for (let i = targetIndex; i >= 0; i -= 1) {
+                    if (frames[i]) {
+                        frame = frames[i];
+                        break;
+                    }
+                }
+            }
+            if (frame) {
+                drawCoverFrame(canvas, frame);
+            }
+        };
+
+        if (videoScrubRef) {
+            videoScrubRef.current = renderProgress;
+        }
+
+        const updateCanvasSize = () => {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const nextW = Math.max(1, Math.round(rect.width * dpr));
+            const nextH = Math.max(1, Math.round(rect.height * dpr));
+            if (canvas.width !== nextW || canvas.height !== nextH) {
+                canvas.width = nextW;
+                canvas.height = nextH;
+            }
+            renderProgress(progressRef.current);
+        };
+
+        updateCanvasSize();
+        window.addEventListener("resize", updateCanvasSize);
+
+        const finishReady = () => {
+            if (cancelled) return;
+            onLoadProgressRef.current?.(100);
+            onVideoReadyRef.current?.();
+        };
+
+        const createReadyVideo = (src) =>
+            new Promise((resolve, reject) => {
+                const v = document.createElement("video");
+                v.muted = true;
+                v.playsInline = true;
+                v.preload = "auto";
+                workers.push(v);
+
+                const onLoaded = () => {
+                    v.removeEventListener("error", onError);
+                    resolve(v);
+                };
+                const onError = () => {
+                    v.removeEventListener("loadeddata", onLoaded);
+                    reject(new Error("Video load failed"));
+                };
+
+                v.addEventListener("loadeddata", onLoaded, { once: true });
+                v.addEventListener("error", onError, { once: true });
+                v.src = src;
+                v.load();
+            });
+
+        const extractFramesParallel = async (src) => {
+            let primaryVideo;
+            try {
+                primaryVideo = await createReadyVideo(src);
+            } catch {
+                finishReady();
+                return;
+            }
+            if (cancelled) return;
+
+            const duration = primaryVideo.duration;
+            if (!duration || !Number.isFinite(duration)) {
+                finishReady();
+                return;
+            }
+
+            drawCoverFrame(canvas, primaryVideo);
+            framesRef.current = new Array(TOTAL_FRAMES);
+
+            const extraVideos = await Promise.all(
+                Array.from({ length: DECODER_WORKERS - 1 }, () =>
+                    createReadyVideo(src).catch(() => null)
+                )
+            );
+            if (cancelled) return;
+
+            const pool = [primaryVideo, ...extraVideos.filter(Boolean)];
+            let nextIndex = 0;
+            let completed = 0;
+            const maxTime = Math.max(0, duration - 0.02);
+
+            const runWorker = async (workerVideo) => {
+                while (!cancelled) {
+                    const idx = nextIndex;
+                    nextIndex += 1;
+                    if (idx >= TOTAL_FRAMES) return;
+
+                    const targetTime = (idx / (TOTAL_FRAMES - 1)) * maxTime;
+                    await seekVideoTo(workerVideo, targetTime);
+                    if (cancelled) return;
+
+                    const bitmap = await captureVideoFrame(workerVideo);
+                    if (cancelled) {
+                        bitmap?.close?.();
+                        return;
+                    }
+                    framesRef.current[idx] = bitmap;
+                    completed += 1;
+
+                    if (idx === 0 || Math.round(progressRef.current * (TOTAL_FRAMES - 1)) === idx) {
+                        renderProgress(progressRef.current);
+                    }
+
+                    const framePct = Math.round(35 + (completed / TOTAL_FRAMES) * 65);
+                    onLoadProgressRef.current?.(Math.min(99, framePct));
+                }
+            };
+
+            await Promise.all(pool.map((v) => runWorker(v)));
+            if (cancelled) return;
+
+            renderProgress(progressRef.current);
+            finishReady();
+        };
+
+        const loadFullVideo = async () => {
+            try {
+                onLoadProgressRef.current?.(0);
+                const response = await fetch(heroVideo);
+                if (!response.ok || !response.body) {
+                    throw new Error("Stream unavailable");
+                }
+
+                const contentLength = Number(response.headers.get("content-length") || 0);
+                const reader = response.body.getReader();
+                const chunks = [];
+                let received = 0;
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    if (cancelled) {
+                        reader.cancel().catch(() => { });
+                        return;
+                    }
+                    chunks.push(value);
+                    received += value.length;
+                    if (contentLength > 0) {
+                        const downloadPct = Math.round((received / contentLength) * 35);
+                        onLoadProgressRef.current?.(Math.min(35, downloadPct));
+                    }
+                }
+
+                if (cancelled) return;
+                const blob = new Blob(chunks, { type: "video/mp4" });
+                objectUrl = URL.createObjectURL(blob);
+                onLoadProgressRef.current?.(35);
+                await extractFramesParallel(objectUrl);
+            } catch {
+                if (cancelled) return;
+                onLoadProgressRef.current?.(20);
+                await extractFramesParallel(heroVideo);
+            }
+        };
+
+        loadFullVideo();
+
+        return () => {
+            cancelled = true;
+            window.removeEventListener("resize", updateCanvasSize);
+            if (videoScrubRef) {
+                videoScrubRef.current = null;
+            }
+            framesRef.current.forEach((frame) => frame?.close?.());
+            framesRef.current = [];
+            workers.forEach((v) => {
+                v.removeAttribute("src");
+                v.load();
+            });
+            if (objectUrl) {
+                URL.revokeObjectURL(objectUrl);
+            }
+        };
+    }, [videoScrubRef]);
+
     const scrollToSection = (id) => {
         const target = document.getElementById(id);
         if (!target) return;
@@ -58,56 +325,19 @@ function Hero({
 
     return (
         <section id="hero" className="relative h-screen w-full overflow-hidden bg-black text-left">
-            {/* Background image */}
+            {/* Scroll-driven video frames canvas */}
             <div className="absolute inset-0 overflow-hidden">
-                <img
-                    ref={imageRef}
-                    src={heroImage}
-                    alt="Hero background"
-                    className="h-full w-full scale-110 object-cover will-change-transform"
+                <canvas
+                    ref={canvasRef}
+                    className="block h-full w-full will-change-transform"
                 />
             </div>
 
             {/* Overlay */}
             <div
                 ref={overlayRef}
-                className="hero-overlay absolute inset-0 z-[2] bg-black opacity-30"
+                className="hero-overlay absolute inset-0 z-[2] bg-black opacity-5"
             />
-
-            {/* Two ladies walking & sitting on the center chairs (scroll-driven) */}
-            <div className="pointer-events-none absolute inset-0 z-[5] overflow-hidden">
-                {/* Left lady (Gold Kanjivaram saree) - walking */}
-                <ChromaKeyImage
-                    ref={ladyGoldWalkRef}
-                    src={ladyGoldWalk}
-                    alt="Woman in gold Kanjivaram silk saree walking"
-                    className="absolute bottom-[6vh] left-1/2 h-[52vh] w-auto -translate-x-1/2 opacity-0 will-change-transform md:h-[62vh]"
-                />
-
-                {/* Right lady (Maroon Kanjivaram saree) - walking */}
-                <ChromaKeyImage
-                    ref={ladyMaroonWalkRef}
-                    src={ladyMaroonWalk}
-                    alt="Woman in maroon Kanjivaram silk saree walking"
-                    className="absolute bottom-[6vh] left-1/2 h-[52vh] w-auto -translate-x-1/2 opacity-0 will-change-transform md:h-[62vh]"
-                />
-
-                {/* Left lady (Gold Kanjivaram saree) - seated on left chair */}
-                <ChromaKeyImage
-                    ref={ladyGoldSeatedRef}
-                    src={ladyGoldSeated}
-                    alt="Woman in gold Kanjivaram silk saree seated"
-                    className="absolute bottom-[6vh] left-[52.5%] h-[50vh] w-auto -translate-x-1/2 opacity-0 will-change-transform md:h-[58vh]"
-                />
-
-                {/* Right lady (Maroon Kanjivaram saree) - seated on right chair */}
-                <ChromaKeyImage
-                    ref={ladyMaroonSeatedRef}
-                    src={ladyMaroonSeated}
-                    alt="Woman in maroon Kanjivaram silk saree seated"
-                    className="absolute bottom-[6vh] left-[51%] h-[50vh] w-auto -translate-x-1/2 opacity-0 will-change-transform md:h-[58vh]"
-                />
-            </div>
 
             {/* Hero content */}
             <div

@@ -20,6 +20,7 @@ import OneWeave from './Sections/OneWeave';
 gsap.registerPlugin(ScrollTrigger);
 
 function App() {
+  const [heroLoading, setHeroLoading] = useState(true);
   const [curtainDisappeared, setCurtainDisappeared] = useState(false);
   const [scrollingUp, setScrollingUp] = useState(false);
   const [bagItems, setBagItems] = useState({});
@@ -91,16 +92,19 @@ function App() {
   }, []);
 
   return (
-    <div className="App bg-black">
+    <div className="App overflow-x-clip bg-black">
       <div className="max-w-[1910px] w-full mx-auto">
         <Navbar
-          hidden={curtainDisappeared && !scrollingUp}
+          hidden={heroLoading || (curtainDisappeared && !scrollingUp)}
           bagCount={bagCount}
           likeCount={likeCount}
           onOpenCart={() => setCartOpen(true)}
           onOpenLikes={() => setLikesOpen(true)}
         />
-        <Home onCurtainDisappear={setCurtainDisappeared} />
+        <Home
+          onCurtainDisappear={setCurtainDisappeared}
+          onLoadingChange={setHeroLoading}
+        />
         <section
           id="mood"
           ref={sectionRef}

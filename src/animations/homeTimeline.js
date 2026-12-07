@@ -1,14 +1,5 @@
 import gsap from "gsap";
 
-const STRIDE_STEPS = [
-  { y: -6, duration: 0.23 },
-  { y: 4, duration: 0.23 },
-  { y: -6, duration: 0.23 },
-  { y: 4, duration: 0.23 },
-  { y: -4, duration: 0.24 },
-  { y: 0, duration: 0.24 },
-];
-
 const STORY_TEXT_TIMINGS = [
   { start: 1.8, hold: 0.4, stayVisible: false },
   { start: 2.6, hold: 0.4, stayVisible: false },
@@ -17,25 +8,21 @@ const STORY_TEXT_TIMINGS = [
 ];
 
 /**
- * Builds the scroll-driven GSAP timeline for the Home curtain, hero zoom,
- * character walk-and-sit sequence, and 4 story text overlays.
+ * Builds the scroll-driven GSAP timeline for the Home curtain, hero video
+ * frame scrubbing, initial copy fade-out, and 4 story text overlays.
  */
 export function buildHomeTimeline(refs, onNavbarHiddenChange) {
   const {
     sectionRef,
     curtainRef,
-    heroImageRef,
+    videoScrubRef,
     heroContentRef,
     heroOverlayRef,
-    heroScrollIndicatorRef,
-    ladyGoldWalkRef,
-    ladyMaroonWalkRef,
-    ladyGoldSeatedRef,
-    ladyMaroonSeatedRef,
     scrollTextRefs,
   } = refs;
 
   let navbarHidden = false;
+  const videoState = { progress: 0 };
 
   const tl = gsap.timeline({
     scrollTrigger: {
@@ -52,6 +39,9 @@ export function buildHomeTimeline(refs, onNavbarHiddenChange) {
           onNavbarHiddenChange?.(shouldHideNavbar);
         }
       },
+      onRefresh: () => {
+        videoScrubRef.current?.(videoState.progress);
+      },
     },
   });
 
@@ -63,10 +53,17 @@ export function buildHomeTimeline(refs, onNavbarHiddenChange) {
     0
   );
 
-  // Phase 2: Hero zoom, initial copy fade-out, and scroll indicator exit
+  // Phase 2: Scrub Hero-video frames forward/backward on scroll & fade out initial hero copy
   tl.to(
-    heroImageRef.current,
-    { scale: 6, yPercent: -25, xPercent: -3, duration: 2, ease: "none" },
+    videoState,
+    {
+      progress: 1,
+      duration: 3.35,
+      ease: "none",
+      onUpdate: () => {
+        videoScrubRef.current?.(videoState.progress);
+      },
+    },
     1.5
   )
     .to(
@@ -74,72 +71,9 @@ export function buildHomeTimeline(refs, onNavbarHiddenChange) {
       { y: 10, opacity: 0, duration: 0.75, ease: "none" },
       1.5
     )
-    .to(heroOverlayRef.current, { duration: 2, ease: "none" }, 1.5)
-    .to(
-      heroScrollIndicatorRef.current,
-      { opacity: 0, y: 20, duration: 0.6, ease: "none" },
-      1.5
-    );
+    .to(heroOverlayRef.current, { duration: 2, ease: "none" }, 1.5);
 
-  // Phase 3: Two ladies walk toward the center chairs and sit down
-  tl.set(
-    ladyGoldWalkRef.current,
-    { xPercent: -50, x: "-38vw", y: 12, scale: 0.9, opacity: 0 },
-    0
-  )
-    .set(
-      ladyMaroonWalkRef.current,
-      { xPercent: -50, x: "38vw", y: 12, scale: 0.9, opacity: 0 },
-      0
-    )
-    .set(
-      ladyGoldSeatedRef.current,
-      { xPercent: -50, x: "-7.5vw", y: -14, scale: 0.96, opacity: 0 },
-      0
-    )
-    .set(
-      ladyMaroonSeatedRef.current,
-      { xPercent: -50, x: "7.5vw", y: -14, scale: 0.96, opacity: 0 },
-      0
-    );
-
-  tl.to(
-    [ladyGoldWalkRef.current, ladyMaroonWalkRef.current],
-    { opacity: 1, duration: 0.3, ease: "none" },
-    2.8
-  )
-    .to(
-      ladyGoldWalkRef.current,
-      { x: "-7.5vw", scale: 1, duration: 1.4, ease: "none" },
-      2.8
-    )
-    .to(
-      ladyMaroonWalkRef.current,
-      { x: "7.5vw", scale: 1, duration: 1.4, ease: "none" },
-      2.8
-    );
-
-  let bobTime = 2.8;
-  STRIDE_STEPS.forEach((step) => {
-    tl.to(
-      [ladyGoldWalkRef.current, ladyMaroonWalkRef.current],
-      { y: step.y, duration: step.duration, ease: "none" },
-      bobTime
-    );
-    bobTime += step.duration;
-  });
-
-  tl.to(
-    [ladyGoldWalkRef.current, ladyMaroonWalkRef.current],
-    { opacity: 0, y: 16, duration: 0.45, ease: "none" },
-    4.2
-  ).to(
-    [ladyGoldSeatedRef.current, ladyMaroonSeatedRef.current],
-    { opacity: 1, y: 0, scale: 1, duration: 0.65, ease: "none" },
-    4.2
-  );
-
-  // Phase 4: 4 scroll-driven hero story texts
+  // Phase 3: 4 scroll-driven hero story texts
   STORY_TEXT_TIMINGS.forEach((timing, idx) => {
     const el = scrollTextRefs.current[idx];
     if (!el) return;
@@ -156,7 +90,7 @@ export function buildHomeTimeline(refs, onNavbarHiddenChange) {
     }
   });
 
-  // Hold the final seated hero state so SixMoods slides up only after both ladies are seated
+  // Hold the final video frame so the next section (#mood) slides up only after all frames complete
   tl.to({}, { duration: 1.5 }, 4.85);
 
   return tl;
