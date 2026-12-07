@@ -14,12 +14,16 @@ import mood4 from "../Assets/Images/Moods/Red Bridal Saree with Silver Embroider
 import mood5 from "../Assets/Images/Moods/Red Silk Embroidered Saree with Full Sleeve Silk Blouse.png";
 import mood6 from "../Assets/Images/Moods/tradition, draped in elegance.webp";
 
-import lookGreen from "../Assets/Images/Looks/green-saree.png";
-import lookIvory from "../Assets/Images/Looks/ivory-elephant.png";
-import lookMarigold from "../Assets/Images/Looks/marigold-festive.png";
-import lookPurple from "../Assets/Images/Looks/purple-banarasi.png";
-import lookPink from "../Assets/Images/Looks/rani-pink-peacock.png";
-import lookRed from "../Assets/Images/Looks/red-saree.png";
+import BlackSaree from "../Assets/Images/WornInLight/Black Saree.png";
+import BlueSaree from "../Assets/Images/WornInLight/Blue Saree.png";
+import DarkTealGreenSaree from "../Assets/Images/WornInLight/DarkTealGreen Saree.png";
+import GreenSaree from "../Assets/Images/WornInLight/Green Saree.png";
+import MaroonSaree from "../Assets/Images/WornInLight/Maroon Saree.png";
+import OrangeSaree from "../Assets/Images/WornInLight/Orange Saree.png";
+import PinkSaree from "../Assets/Images/WornInLight/Pink Saree.png";
+import SilverSaree from "../Assets/Images/WornInLight/Silver Saree.png";
+import TealGreenSaree from "../Assets/Images/WornInLight/TealGreen Saree.png";
+import WhiteSaree from "../Assets/Images/WornInLight/White Saree.png";
 
 const REELS = [
     { id: "reel-1", label: "01", title: "Crimson Temple Drape", src: reel1 },
@@ -30,21 +34,25 @@ const REELS = [
 ];
 
 const LEFT_COLUMN_IMAGES = [
+    { src: GreenSaree, alt: "Marakatham Emerald" },
     { src: mood6, alt: "Tradition draped in elegance" },
-    { src: lookGreen, alt: "Emerald silk drape" },
+    { src: BlackSaree, alt: "Nisha Obsidian Silk" },
     { src: mood1, alt: "Handcrafted silk saree" },
-    { src: lookMarigold, alt: "Marigold festive drape" },
+    { src: BlueSaree, alt: "Neelambari Royal Silk" },
     { src: mood2, alt: "Green pallu silk saree" },
-    { src: lookIvory, alt: "Ivory elephant motif saree" },
+    { src: DarkTealGreenSaree, alt: "Vanam Dark Teal" },
+    { src: TealGreenSaree, alt: "Mayura Teal Kanjivaram" },
 ];
 
 const RIGHT_COLUMN_IMAGES = [
+    { src: MaroonSaree, alt: "Kumkum Bridal Brocade" },
     { src: mood4, alt: "Red bridal saree" },
-    { src: lookPink, alt: "Rani pink peacock silk" },
+    { src: OrangeSaree, alt: "Mayil Paithani" },
     { src: mood3, alt: "Night blue pure silk" },
-    { src: lookPurple, alt: "Purple Banarasi silk" },
+    { src: PinkSaree, alt: "Gulab Sindoor Silk" },
     { src: mood5, alt: "Red embroidered silk" },
-    { src: lookRed, alt: "Crimson heritage saree" },
+    { src: SilverSaree, alt: "Chandni Silver Drape" },
+    { src: WhiteSaree, alt: "Sweta Ivory Gold" },
 ];
 
 function VerticalColumn({ items, direction = "up", onCardClick }) {
@@ -217,8 +225,8 @@ function Drape() {
                                             onClick={() => setActiveReelIdx(idx)}
                                             aria-label={`Play ${reel.title}`}
                                             className={`h-1.5 rounded-full transition-all ${idx === activeReelIdx
-                                                    ? "w-6 bg-white"
-                                                    : "w-1.5 bg-white/45 hover:bg-white/75"
+                                                ? "w-6 bg-white"
+                                                : "w-1.5 bg-white/45 hover:bg-white/75"
                                                 }`}
                                         />
                                     ))}
